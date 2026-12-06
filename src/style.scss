@@ -168,7 +168,13 @@ $display-caption: var(--disable-caption, '');
     }
 }
 
-.is-style-cross.wp-block-gallery.has-nested-images .wp-block-image {
+/**
+ * Cross and Animate inside lines both draw on ::before/::after and move the
+ * figcaption, so they can't be combined (see `gallery_styles_groups()`). Should
+ * both classes still end up on a gallery - typed into "Additional CSS
+ * class(es)" - Animate inside lines wins and Cross stays out of the way.
+ */
+.is-style-cross:not(.is-style-animate-inside-lines).wp-block-gallery.has-nested-images .wp-block-image {
 
     overflow: hidden;
     background: $foreground;

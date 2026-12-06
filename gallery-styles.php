@@ -46,6 +46,27 @@ function custom_block_wrapper( $block_content, $block ) {
 add_filter( 'render_block', __NAMESPACE__ . '\custom_block_wrapper', 10, 2 );
 
 /**
+ * Styles that can't be combined, per block. At most one style of a group can
+ * be active on a block: adding one in the "Combine styles" panel replaces the
+ * others of its group. Styles in no group combine with all others.
+ *
+ * Animate inside lines and Cross are hover effects that both draw on
+ * ::before/::after and move the figcaption. Hero and Reverse only change the
+ * layout and combine with every style.
+ *
+ * @return array Groups of style names (without `is-style-`), keyed by block name.
+ */
+function gallery_styles_groups() {
+    $groups = apply_filters( 'gallery_styles_groups', array(
+        'core/gallery' => array(
+            array( 'animate-inside-lines', 'cross' ),
+        ),
+    ) );
+
+    return is_array( $groups ) ? $groups : array();
+}
+
+/**
  * Enqueue Block Styles Javascript and Styles Stylesheet for editing
  */
 function custom_gutenberg_scripts() {
@@ -67,6 +88,12 @@ function custom_gutenberg_scripts() {
     );
 
     wp_set_script_translations( 'block-styles-script', 'gallery-styles' );
+
+    wp_add_inline_script(
+      'block-styles-script',
+      'window.galleryStylesConfig = ' . wp_json_encode( array( 'groups' => gallery_styles_groups() ) ) . ';',
+      'before'
+    );
 }
 add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\custom_gutenberg_scripts' );
 

@@ -63,6 +63,26 @@ Select 'Link images to media files' with the 'Link' button in the block toolbar 
 
 No. The default is only written to galleries you insert after installing this plugin. Galleries in existing posts keep their link settings, opening them in the editor does not change them.
 
+= How can I combine styles? =
+
+Open the gallery's Styles tab and click the style buttons you want, e.g. Hero and Reverse. A click on an active style removes it again, 'Default' removes all styles.
+
+= How can I keep styles from being combined? =
+
+Styles that can't work together form a group, and only one style of each group can be active on a gallery. If you add a style from a group, it replaces the other style of that group and a notice tells you which one.
+Animate inside lines and Cross form such a group out of the box, since both draw their lines on the same elements. Hero and Reverse combine with every style.
+A theme or plugin that brings its own gallery styles can add groups with the `gallery_styles_groups` filter. Use the style names, without `is-style-`:
+
+`
+add_filter( 'gallery_styles_groups', function ( $groups ) {
+    // My hover style can't be combined with the hover styles of this plugin
+    $groups['core/gallery'][] = [ 'animate-inside-lines', 'cross', 'my-hover' ];
+    return $groups;
+} );
+`
+
+Styles that are in no group can be combined with all others.
+
 == Screenshots ==
 
 1. Animated, inside lines
