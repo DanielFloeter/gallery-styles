@@ -51,8 +51,10 @@ add_filter( 'render_block', __NAMESPACE__ . '\custom_block_wrapper', 10, 2 );
  * others of its group. Styles in no group combine with all others.
  *
  * Animate inside lines and Cross are hover effects that both draw on
- * ::before/::after and move the figcaption. Hero and Reverse only change the
- * layout and combine with every style.
+ * ::before/::after and move the figcaption. Parallax, Zoom on scroll and Zoom
+ * and pan all animate the transform of the img while the page scrolls. Hero
+ * and Reverse only change the layout, Lift and Reveal move the figure, not the
+ * img - they combine with every style.
  *
  * @return array Groups of style names (without `is-style-`), keyed by block name.
  */
@@ -60,6 +62,7 @@ function gallery_styles_groups() {
     $groups = apply_filters( 'gallery_styles_groups', array(
         'core/gallery' => array(
             array( 'animate-inside-lines', 'cross' ),
+            array( 'parallax', 'zoom-scroll', 'zoom-pan' ),
         ),
     ) );
 
@@ -111,5 +114,31 @@ function custom_gutenberg_styles() {
 }
 add_action( 'enqueue_block_assets', __NAMESPACE__ . '\custom_gutenberg_styles' );
 
+/**
+ * Enqueue the view script of the Reveal style, only on pages that render a
+ * gallery with that style. It fades the figures in as they enter the viewport;
+ * without it they simply stay visible.
+ *
+ * Printed in the footer: block themes render the content before the head is
+ * printed, classic themes after, so the footer works for both.
+ */
+function enqueue_reveal_script( $block_content, $block ) {
+    $class_name = $block['attrs']['className'] ?? '';
+    if ( ! preg_match( '/(^|\s)is-style-reveal(\s|$)/', $class_name ) ) {
+        return $block_content;
+    }
 
+    $asset_file = plugin_dir_path( __FILE__ ) . 'build/reveal.asset.php';
+    $asset      = file_exists( $asset_file ) ? include $asset_file : array( 'dependencies' => array(), 'version' => false );
 
+    wp_enqueue_script(
+        'gallery-styles-reveal',
+        plugins_url( 'build/reveal.js', __FILE__ ),
+        $asset['dependencies'],
+        $asset['version'],
+        array( 'in_footer' => true )
+    );
+
+    return $block_content;
+}
+add_filter( 'render_block_core/gallery', __NAMESPACE__ . '\enqueue_reveal_script', 10, 2 );

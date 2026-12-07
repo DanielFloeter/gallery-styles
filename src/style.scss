@@ -259,3 +259,142 @@ $display-caption: var(--disable-caption, '');
     flex-direction: row-reverse;
     flex-wrap: wrap-reverse;
 }
+
+/**
+ * Issue #17: Parallax, Zoom on scroll and Zoom and pan animate the img while
+ * the page scrolls, with CSS scroll-driven animations only. Lift is a hover
+ * effect, Reveal fades the figures in (see src/reveal.js). Browsers without
+ * `animation-timeline` and visitors who prefer reduced motion see the normal
+ * gallery.
+ *
+ * The rules on the figure repeat core's `:not(#individual-image)`: Cross and
+ * the default style set `overflow` and `transition` on the figure with five
+ * classes, and these styles have to win over them in every combination.
+ */
+$gs-figure: 'figure.wp-block-image:not(#individual-image)';
+$gs-lift-shadow: 0 18px 34px -16px rgb(0 0 0 / 0.28);
+$gs-reveal-from: translateY(50px) scale(0.96);
+
+/*
+ * The image is scaled up, so it overflows its figure on all sides, and moves
+ * slower than the page: it scales, it does not get taller, so it works with
+ * and without "Crop images to fit".
+ */
+@keyframes gs-parallax {
+    from { transform: translateY(-20%) scale(1.5); }
+    to { transform: translateY(20%) scale(1.5); }
+}
+@keyframes gs-zoom {
+    from { transform: scale(1.6); }
+    to { transform: none; }
+}
+@keyframes gs-zoom-pan {
+    from { transform: scale(1.05) translate(-4%, 4%); }
+    to { transform: scale(1.35) translate(4%, -4%); }
+}
+@keyframes gs-zoom-pan-r {
+    from { transform: scale(1.05) translate(4%, 4%); }
+    to { transform: scale(1.35) translate(-4%, -4%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        /*
+         * Longhands only: the `animation` shorthand resets
+         * `animation-timeline`, and the minifier may move it behind it.
+         */
+
+        /*
+         * `clip`, not `hidden`: `overflow: hidden` makes the figure a scroll
+         * container, `view()` then measures against it and nothing moves.
+         */
+        .is-style-parallax.wp-block-gallery.has-nested-images #{$gs-figure},
+        .is-style-zoom-scroll.wp-block-gallery.has-nested-images #{$gs-figure},
+        .is-style-zoom-pan.wp-block-gallery.has-nested-images #{$gs-figure} {
+            overflow: clip;
+        }
+
+        .is-style-parallax.wp-block-gallery.has-nested-images .wp-block-image img {
+            animation-name: gs-parallax;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: view(block);
+        }
+
+        .is-style-zoom-scroll.wp-block-gallery.has-nested-images .wp-block-image img {
+            animation-name: gs-zoom;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: view(block);
+            animation-range: entry 0% cover 55%;
+        }
+
+        .is-style-zoom-pan.wp-block-gallery.has-nested-images .wp-block-image img {
+            animation-name: gs-zoom-pan;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: view(block);
+        }
+        // Every second image pans the other way.
+        .is-style-zoom-pan.wp-block-gallery.has-nested-images .wp-block-image:nth-child(even) img {
+            animation-name: gs-zoom-pan-r;
+        }
+
+        /*
+         * The three of them can't be combined (see `gallery_styles_groups()`).
+         * Should several classes still end up on a gallery - typed into
+         * "Additional CSS class(es)" - Parallax wins, then Zoom on scroll.
+         */
+        .is-style-zoom-scroll.is-style-zoom-pan.wp-block-gallery.has-nested-images .wp-block-image img {
+            animation-name: gs-zoom;
+            animation-range: entry 0% cover 55%;
+        }
+        .is-style-parallax.is-style-zoom-scroll.wp-block-gallery.has-nested-images .wp-block-image img,
+        .is-style-parallax.is-style-zoom-pan.wp-block-gallery.has-nested-images .wp-block-image img {
+            animation-name: gs-parallax;
+            animation-range: normal;
+        }
+    }
+
+    /*
+     * Lift moves the figure, not the img, so it combines with the scroll
+     * styles - an image zoom of its own would be overridden by them. The
+     * `background` transition keeps the color hover of the other styles, and
+     * the lines of Animate inside lines and Cross rise with the figure.
+     */
+    .is-style-lift.wp-block-gallery.has-nested-images #{$gs-figure} {
+        transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.35s;
+    }
+    .is-style-lift.wp-block-gallery.has-nested-images #{$gs-figure}:hover,
+    .is-style-lift.wp-block-gallery.has-nested-images #{$gs-figure}:focus-within {
+        transform: translateY(-6px);
+        box-shadow: $gs-lift-shadow;
+        // Keep the shadow above the following figures.
+        z-index: 100;
+    }
+
+    /* Reveal - `gs-reveal-ready` is set on <html> by src/reveal.js. */
+    .gs-reveal-ready .is-style-reveal.wp-block-gallery.has-nested-images #{$gs-figure} {
+        opacity: 0;
+        transform: $gs-reveal-from;
+        transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+            box-shadow 0.25s ease, background 0.35s;
+    }
+    .gs-reveal-ready .is-style-reveal.wp-block-gallery.has-nested-images #{$gs-figure}.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    /* Reveal and Lift: slow fade in, quick lift, and lift only once visible. */
+    .gs-reveal-ready .is-style-reveal.is-style-lift.wp-block-gallery.has-nested-images #{$gs-figure}.is-visible:hover,
+    .gs-reveal-ready .is-style-reveal.is-style-lift.wp-block-gallery.has-nested-images #{$gs-figure}.is-visible:focus-within {
+        transform: translateY(-6px);
+        box-shadow: $gs-lift-shadow;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.35s;
+    }
+    .gs-reveal-ready .is-style-reveal.is-style-lift.wp-block-gallery.has-nested-images #{$gs-figure}:not(.is-visible):hover,
+    .gs-reveal-ready .is-style-reveal.is-style-lift.wp-block-gallery.has-nested-images #{$gs-figure}:not(.is-visible):focus-within {
+        transform: $gs-reveal-from;
+        box-shadow: none;
+    }
+}
