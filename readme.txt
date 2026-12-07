@@ -1,10 +1,10 @@
-=== Gallery Styles – Sort & Style the Gallery Block (Exif, Hover, Duotone) ===
+=== Gallery Styles – Sort & Style the Gallery Block ===
 Contributors:      kometschuh
 Donate link:       https://www.paypal.com/donate/?hosted_button_id=RSR28JGA4M7JC
 Tags:              gallery block, sort images, exif, photo gallery, image hover
 Requires at least: 6.6
-Tested up to:      7.1
-Stable tag:        1.4.5
+Tested up to:      7.2
+Stable tag:        1.5.0
 Requires PHP:      7.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,22 +13,23 @@ Sort gallery images by Exif date, title or filename, plus hover styles, colors a
 
 == Description ==
 
-Sorts the images of your image gallery by Exif date, title or filename, and adds hover styles, color and duotone filters to the WordPress gallery block.
+Sorts the images of your image gallery by Exif date, title or filename, and adds hover and scroll styles, color and duotone filters to the WordPress gallery block. Styles can be combined.
 
 = Features =
 * Animated, inside lines style
 * Cross hover style
 * Hero style, first image large
 * Reverse layout style
-* Scroll styles Parallax, Zoom out and Drift (CSS only, no JavaScript)
+* Scroll styles: Parallax, Zoom out, Drift
 * Lift hover style
-* Fade in style, images fade in when they enter the viewport
+* Fade in style, images appear on scroll
+* Combine styles
 * Disable captions
 * Foreground-, background and text colorpicker
 * Filter duotone, multiply, luminosity
 * Font-size, font blend-mode
-* Sort by: As uploaded, Media Id, Title, Filename, Exif created, WordPress date, WordPress modified
-* Link to: Expand on click as default for new galleries (WordPress 6.4 and higher)
+* Sort by upload, ID, title, filename, Exif or date
+* Lightbox (Expand on click) as default
 
 = Demo =
 Please check out our demos: [demo.tiptoppress.com/gallery-styles/](https://demo.tiptoppress.com/gallery-styles/)
@@ -102,6 +103,10 @@ Parallax, Zoom out and Drift use CSS scroll-driven animations. Browsers that don
 3. Option sort by WP modified
 
 == Changelog ==
+
+= 1.5.0 - December 7th 2026 =
+* Combine styles
+* New styles Parallax, Zoom out, Drift, Lift and Fade in
 
 = 1.4.5 - October 30th 2026 =
 * Bugfix Lightbox image ratio for WordPress +7.1.4
