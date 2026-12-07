@@ -20,9 +20,9 @@ Sorts the images of your image gallery by Exif date, title or filename, and adds
 * Cross hover style
 * Hero style, first image large
 * Reverse layout style
-* Scroll styles Parallax, Zoom on scroll and Zoom and pan (CSS only, no JavaScript)
+* Scroll styles Parallax, Zoom out and Drift (CSS only, no JavaScript)
 * Lift hover style
-* Reveal style, images fade in when they enter the viewport
+* Fade in style, images fade in when they enter the viewport
 * Disable captions
 * Foreground-, background and text colorpicker
 * Filter duotone, multiply, luminosity
@@ -68,7 +68,7 @@ No. The default is only written to galleries you insert after installing this pl
 
 = How can I combine styles? =
 
-Open the gallery's Styles tab and click the style buttons you want, e.g. Hero and Reverse, or Zoom on scroll, Lift and Reveal. A click on an active style removes it again, 'Default' removes all styles.
+Open the gallery's Styles tab and click the style buttons you want, e.g. Hero and Reverse, or Zoom out, Lift and Fade in. A click on an active style removes it again, 'Default' removes all styles.
 
 = How can I keep styles from being combined? =
 
@@ -76,9 +76,9 @@ Styles that can't work together form a group, and only one style of each group c
 Two groups come out of the box:
 
 * Animate inside lines and Cross, since both draw their lines on the same elements.
-* Parallax, Zoom on scroll and Zoom and pan, since all three animate the image while the page scrolls.
+* Parallax, Zoom out and Drift, since all three animate the image while the page scrolls.
 
-Hero, Reverse, Lift and Reveal combine with every style. Lift and Reveal together: a figure only lifts on hover once it has faded in.
+Hero, Reverse, Lift and Fade in combine with every style. Lift and Fade in together: a figure only lifts on hover once it has faded in.
 A theme or plugin that brings its own gallery styles can add groups with the `gallery_styles_groups` filter. Use the style names, without `is-style-`:
 
 `
@@ -93,7 +93,7 @@ Styles that are in no group can be combined with all others.
 
 = Why don't the scroll styles move in my browser? =
 
-Parallax, Zoom on scroll and Zoom and pan use CSS scroll-driven animations. Browsers that don't support them yet, and visitors who chose reduced motion in their system settings, see the normal gallery. With reduced motion Lift and Reveal stay still as well.
+Parallax, Zoom out and Drift use CSS scroll-driven animations. Browsers that don't support them yet, and visitors who chose reduced motion in their system settings, see the normal gallery. With reduced motion Lift and Fade in stay still as well.
 
 == Screenshots ==
 

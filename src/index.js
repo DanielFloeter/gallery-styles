@@ -120,10 +120,10 @@ addFilter(
     { name: 'hero', label: _x( 'Hero', 'block style: the first image spans a whole row', 'gallery-styles' ) },
     { name: 'reverse', label: _x( 'Reverse', 'block style: the gallery is shown in reverse order, bottom up and right to left', 'gallery-styles' ) },
     { name: 'parallax', label: __( 'Parallax', 'gallery-styles' ) },
-    { name: 'zoom-scroll', label: _x( 'Zoom on scroll', 'block style: images zoom out while the page scrolls', 'gallery-styles' ) },
+    { name: 'zoom-out', label: _x( 'Zoom out', 'block style: images zoom out while the page scrolls', 'gallery-styles' ) },
     { name: 'lift', label: _x( 'Lift', 'block style: the image rises with a shadow on hover', 'gallery-styles' ) },
-    { name: 'zoom-pan', label: _x( 'Zoom and pan', 'block style: images zoom in and pan while the page scrolls', 'gallery-styles' ) },
-    { name: 'reveal', label: _x( 'Reveal', 'block style: images fade in when they enter the viewport', 'gallery-styles' ) },
+    { name: 'drift', label: _x( 'Drift', 'block style: images slowly zoom in and drift while the page scrolls', 'gallery-styles' ) },
+    { name: 'fade-in', label: _x( 'Fade in', 'block style: images fade in when they enter the viewport', 'gallery-styles' ) },
 ].forEach(element => {
     wp.blocks.registerBlockStyle(
         'core/gallery',
