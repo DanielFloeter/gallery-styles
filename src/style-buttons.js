@@ -11,13 +11,15 @@
  * in PHP), and at most one style of a group can be active. Adding a style
  * replaces the other members of its group and a snackbar tells which one.
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _x, sprintf } from '@wordpress/i18n';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { store as blocksStore } from '@wordpress/blocks';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
 import { store as noticesStore } from '@wordpress/notices';
+
+import { getLayout, getNeighbour } from './style-groups';
 
 const STYLE_PREFIX = 'is-style-';
 
@@ -110,6 +112,74 @@ function resolveGroups(styles, added, groups) {
 }
 
 /**
+ * The style a button of core's Styles panel stands for.
+ *
+ * WordPress 7.2+ has the style name in the `id` of the button. Up to 7.1 there
+ * is no `id`, but the label in `aria-label`. The text of the button is the last
+ * resort, should both be missing.
+ *
+ * @param {Element}  button      The button.
+ * @param {Object[]} blockStyles All styles in the panel, with "Default".
+ * @return {Object|undefined} The style, or `undefined` when it isn't found or
+ *                            when the label is used by several styles.
+ */
+function getButtonStyle(button, blockStyles) {
+    const name = button.id.replace(/^block-editor-block-styles-\d+-/, '');
+    const byName = blockStyles.find((style) => style.name === name);
+    if (byName) {
+        return byName;
+    }
+    const label =
+        button.getAttribute('aria-label') ?? button.textContent.trim();
+    const byLabel = blockStyles.filter(
+        (style) => (style.label || style.name) === label
+    );
+    return byLabel.length === 1 ? byLabel[0] : undefined;
+}
+
+/**
+ * Set an attribute only when it changes, so the observers don't loop.
+ *
+ * @param {Element} element Element.
+ * @param {string}  name    Attribute name.
+ * @param {string}  value   Attribute value.
+ */
+function setAttribute(element, name, value) {
+    if (element.getAttribute(name) !== value) {
+        element.setAttribute(name, value);
+    }
+}
+
+/**
+ * Give a button the look of core's `solid` or `outline` variant (WordPress
+ * 7.2+). The variants are hashed class names, so they are taken from the
+ * buttons: core always renders one of them solid and the others outline.
+ *
+ * @param {Element[]} items    All style buttons.
+ * @param {Element}   button   The button to change.
+ * @param {boolean}   isActive Whether its style is active.
+ */
+function setVariant(items, button, isActive) {
+    const find = (suffix) => {
+        for (const item of items) {
+            const name = [...item.classList].find((c) => c.endsWith(suffix));
+            if (name) {
+                return name;
+            }
+        }
+    };
+    const solid = find('__is-solid');
+    const outline = find('__is-outline');
+    if (!solid || !outline || button.classList.contains(solid) === isActive) {
+        return;
+    }
+    button.classList.replace(
+        isActive ? outline : solid,
+        isActive ? solid : outline
+    );
+}
+
+/**
  * Multiple selection with core's style buttons.
  *
  * Core's "Styles" panel sets exactly one style per click and has no API to
@@ -118,6 +188,16 @@ function resolveGroups(styles, added, groups) {
  * the style: a click on an inactive button adds its style, on an active one
  * removes it, and "Default" removes them all.
  *
+ * See `getButtonStyle()` for how a button is matched with its style. A button
+ * without a match is left to core.
+ *
+ * Since WordPress 7.2 the buttons are the radios of a composite widget: core
+ * selects a style as soon as its button gets the focus, by mouse or with the
+ * arrow keys. With several styles that can't work - moving through the buttons
+ * would change the selection. So focus and arrow keys are caught too, the arrow
+ * keys only move the focus, and Space, Enter or a click toggle the style. The
+ * buttons become checkboxes, a radio group can't have several checked radios.
+ *
  * Core also marks only one button as active - the first `is-style-*` class it
  * finds. Instead every button whose style is in the className is marked
  * active, and "Default" only when no style is. The buttons are core's, so their
@@ -125,17 +205,23 @@ function resolveGroups(styles, added, groups) {
  * set for every button, every time: React only touches a button whose own
  * props changed, so a mark set here would otherwise outlive its style.
  *
- * Should core's markup change, the buttons are no longer found and simply
- * behave as core's again - one style at a time. Styles can then still be
- * combined by hand in "Additional CSS class(es)", where the groups apply too.
+ * Should core's markup change, so that the buttons are not found or not matched,
+ * they simply behave as core's again - one style at a time. Styles can then
+ * still be combined by hand in "Additional CSS class(es)", where the groups
+ * apply too.
  *
- * @param {boolean}  active   Whether the block is selected.
- * @param {string[]} labels   Labels of the active styles.
- * @param {string[]} known    Labels of all registered styles but "Default".
- * @param {Function} onSelect Called with the label of the clicked button.
+ * @param {boolean}  active      Whether the block is selected.
+ * @param {string[]} styles      Names of the active styles.
+ * @param {Object[]} blockStyles All styles in the panel, with "Default".
+ * @param {string[][]} groups    Exclusion groups, shown with frames.
+ * @param {Function} onSelect    Called with the clicked style.
  */
-function useStyleButtons(active, labels, known, onSelect) {
-    const key = labels.join('\n') + '\n\n' + known.join('\n');
+function useStyleButtons(active, styles, blockStyles, groups, onSelect) {
+    const key = JSON.stringify([
+        styles,
+        blockStyles.map(({ name, label }) => [name, label]),
+        groups,
+    ]);
     const selectRef = useRef(onSelect);
     selectRef.current = onSelect;
 
@@ -144,18 +230,151 @@ function useStyleButtons(active, labels, known, onSelect) {
             return;
         }
         let observed = null;
+        const layout = getLayout(blockStyles, groups);
+
+        const getItems = () =>
+            observed
+                ? [
+                      ...observed.querySelectorAll(
+                          '.block-editor-block-styles__item'
+                      ),
+                  ]
+                : [];
+
+        const getItem = (event) =>
+            event.target.closest?.('.block-editor-block-styles__item');
+
+        // Core's composite widget (WordPress 7.2+), or plain buttons.
+        const isComposite = (items) =>
+            ['radio', 'checkbox'].includes(items[0]?.getAttribute('role'));
 
         const onClick = (event) => {
-            const button = event.target.closest?.(
-                '.block-editor-block-styles__item'
-            );
-            if (!button) {
+            const button = getItem(event);
+            const style = button && getButtonStyle(button, blockStyles);
+            if (!style) {
                 return;
             }
             event.preventDefault();
             event.stopPropagation();
-            selectRef.current(button.getAttribute('aria-label'));
+            selectRef.current(style);
         };
+
+        const onFocus = (event) => {
+            const items = getItems();
+            const index = items.indexOf(getItem(event));
+            if (index === -1 || !isComposite(items)) {
+                return;
+            }
+            event.stopPropagation();
+            items.forEach((item, i) =>
+                setAttribute(item, 'tabindex', i === index ? '0' : '-1')
+            );
+        };
+
+        const onKeyDown = (event) => {
+            const items = getItems();
+            const index = items.indexOf(getItem(event));
+            if (
+                index === -1 ||
+                !isComposite(items) ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.altKey
+            ) {
+                return;
+            }
+            const isRTL =
+                window.getComputedStyle(observed).direction === 'rtl';
+            // By name in the grid, otherwise the buttons are in rows of two.
+            const name = getButtonStyle(items[index], blockStyles)?.name;
+            const isNavigation = [
+                'ArrowLeft',
+                'ArrowRight',
+                'ArrowUp',
+                'ArrowDown',
+                'Home',
+                'End',
+            ].includes(event.key);
+            if (!isNavigation) {
+                return;
+            }
+            event.preventDefault();
+            event.stopPropagation();
+            if (layout?.cells[name]) {
+                const next = getNeighbour(
+                    layout.cells,
+                    name,
+                    event.key,
+                    isRTL
+                );
+                items
+                    .find(
+                        (item) =>
+                            next &&
+                            getButtonStyle(item, blockStyles)?.name === next
+                    )
+                    ?.focus();
+                return;
+            }
+            const next = {
+                ArrowLeft: index + (isRTL ? 1 : -1),
+                ArrowRight: index + (isRTL ? -1 : 1),
+                ArrowUp: index - 2,
+                ArrowDown: index + 2,
+                Home: 0,
+                End: items.length - 1,
+            }[event.key];
+            items[next]?.focus();
+        };
+
+        // Only when every button has a place, so that none ends up in a frame
+        // it doesn't belong to.
+        const applyLayout = (items) => {
+            const cells = items.map(
+                (item) =>
+                    layout?.cells[getButtonStyle(item, blockStyles)?.name]
+            );
+            if (!cells.length || !cells.every(Boolean)) {
+                observed?.removeAttribute('data-gallery-styles-groups');
+                items.forEach((item) => {
+                    item.removeAttribute('data-gallery-styles-group');
+                    item.style.removeProperty('grid-area');
+                });
+                return;
+            }
+            setAttribute(
+                observed,
+                'data-gallery-styles-groups',
+                String(layout.frames.length)
+            );
+            layout.frames.forEach((rows, index) =>
+                observed.style.setProperty(
+                    `--gallery-styles-frame-${index}`,
+                    rows
+                )
+            );
+            items.forEach((item, index) => {
+                const { row, column, span, frame } = cells[index];
+                item.style.gridArea = `${row} / ${column} / auto / span ${span}`;
+                if (frame !== undefined) {
+                    setAttribute(
+                        item,
+                        'data-gallery-styles-group',
+                        String(frame)
+                    );
+                }
+            });
+        };
+
+        const listeners = {
+            click: onClick,
+            focusin: onFocus,
+            keydown: onKeyDown,
+        };
+        const listen = (method) =>
+            Object.entries(listeners).forEach(([type, listener]) =>
+                observed?.[method](type, listener, true)
+            );
 
         const apply = () => {
             const variants = document.querySelector(
@@ -163,37 +382,50 @@ function useStyleButtons(active, labels, known, onSelect) {
             );
             if (variants !== observed) {
                 buttonObserver.disconnect();
-                observed?.removeEventListener('click', onClick, true);
+                listen('removeEventListener');
                 observed = variants;
                 if (variants) {
-                    variants.addEventListener('click', onClick, true);
+                    listen('addEventListener');
                     buttonObserver.observe(variants, {
                         attributes: true,
                         subtree: true,
-                        attributeFilter: ['class', 'aria-current'],
+                        attributeFilter: [
+                            'class',
+                            'aria-current',
+                            'aria-checked',
+                            'role',
+                        ],
                     });
                 }
             }
-            if (!variants) {
-                return;
+
+            const items = getItems();
+            applyLayout(items);
+            const composite = isComposite(items);
+            if (composite) {
+                setAttribute(observed, 'role', 'group');
             }
-            variants
-                .querySelectorAll('.block-editor-block-styles__item')
-                .forEach((button) => {
-                    const label = button.getAttribute('aria-label');
-                    const isActive = labels.length
-                        ? labels.includes(label)
-                        : !known.includes(label);
-                    if (button.classList.contains('is-active') !== isActive) {
-                        button.classList.toggle('is-active', isActive);
-                    }
-                    if (
-                        button.getAttribute('aria-current') !==
-                        String(isActive)
-                    ) {
-                        button.setAttribute('aria-current', String(isActive));
-                    }
-                });
+            items.forEach((button) => {
+                if (composite) {
+                    setAttribute(button, 'role', 'checkbox');
+                }
+                const style = getButtonStyle(button, blockStyles);
+                if (!style) {
+                    return;
+                }
+                const isActive = style.isDefault
+                    ? !styles.length
+                    : styles.includes(style.name);
+                if (composite) {
+                    setAttribute(button, 'aria-checked', String(isActive));
+                    setVariant(items, button, isActive);
+                    return;
+                }
+                if (button.classList.contains('is-active') !== isActive) {
+                    button.classList.toggle('is-active', isActive);
+                }
+                setAttribute(button, 'aria-current', String(isActive));
+            });
         };
 
         const buttonObserver = new MutationObserver(apply);
@@ -204,7 +436,7 @@ function useStyleButtons(active, labels, known, onSelect) {
         return () => {
             treeObserver.disconnect();
             buttonObserver.disconnect();
-            observed?.removeEventListener('click', onClick, true);
+            listen('removeEventListener');
         };
     }, [active, key]);
 }
@@ -219,25 +451,35 @@ const withStyleButtons = createHigherOrderComponent(
             return <BlockEdit {...props} />;
         }
 
-        const blockStyles = useSelect(
-            (select) =>
-                (select(blocksStore).getBlockStyles(name) ?? []).filter(
-                    (style) => !style.isDefault
-                ),
+        const allStyles = useSelect(
+            (select) => select(blocksStore).getBlockStyles(name),
             [name]
         );
+        const blockStyles = (allStyles ?? []).filter(
+            (style) => !style.isDefault
+        );
+        // The styles in the panel: without a default style, core adds one. Its
+        // label is core's, so it needs core's translation - no text domain.
+        const panelStyles =
+            allStyles && allStyles.length !== blockStyles.length
+                ? allStyles
+                : [
+                      {
+                          name: 'default',
+                          label: _x( 'Default', 'block style' ),
+                          isDefault: true,
+                      },
+                      ...blockStyles,
+                  ];
         const { createInfoNotice } = useDispatch(noticesStore);
 
         const labelOf = (style) =>
             blockStyles.find((s) => s.name === style)?.label || style;
-        const nameOf = (label) =>
-            blockStyles.find((s) => s.label === label || s.name === label)
-                ?.name;
+        const isKnown = (style) => blockStyles.some((s) => s.name === style);
 
         const { styles, others } = splitClassName(attributes.className);
 
-        const knownStyles = styles.filter((style) => nameOf(style));
-        const activeLabels = knownStyles.map(labelOf);
+        const knownStyles = styles.filter(isKnown);
 
         /**
          * Show which style replaced which.
@@ -281,6 +523,13 @@ const withStyleButtons = createHigherOrderComponent(
             if (!added.length) {
                 return;
             }
+            // "Reset" in the panel menu (WordPress 7.0+) sets the default style,
+            // but removes only the first of the others.
+            if (added.includes('default')) {
+                __unstableMarkNextChangeAsNotPersistent?.();
+                setStyles([]);
+                return;
+            }
             const resolved = resolveGroups(styles, added, groups);
             if (!resolved.replaced.length) {
                 return;
@@ -307,7 +556,7 @@ const withStyleButtons = createHigherOrderComponent(
             const added = next.filter((style) => !styles.includes(style));
             const resolved = resolveGroups(next, added, groups);
             const unknown = styles.filter(
-                (style) => !nameOf(style) && style !== 'default'
+                (style) => !isKnown(style) && style !== 'default'
             );
             const all = [...unknown, ...resolved.styles];
 
@@ -318,13 +567,12 @@ const withStyleButtons = createHigherOrderComponent(
 
         /**
          * A click on one of core's style buttons toggles its style. "Default"
-         * - or any button no registered style answers to - removes them all.
+         * removes them all.
          *
-         * @param {string} label Label of the clicked button.
+         * @param {Object} blockStyle The style of the button.
          */
-        function onSelectButton(label) {
-            const style = nameOf(label);
-            if (!style) {
+        function onSelectButton({ name: style, isDefault }) {
+            if (isDefault) {
                 setStyles([]);
             } else if (knownStyles.includes(style)) {
                 setStyles(knownStyles.filter((s) => s !== style));
@@ -335,8 +583,9 @@ const withStyleButtons = createHigherOrderComponent(
 
         useStyleButtons(
             isSelected,
-            activeLabels,
-            blockStyles.map((style) => style.label || style.name),
+            knownStyles,
+            panelStyles,
+            groups,
             onSelectButton
         );
 

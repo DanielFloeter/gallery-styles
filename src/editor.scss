@@ -1,6 +1,56 @@
 /**
- * The following styles get applied both on the front of your site
- * and in the editor.
- *
- * Replace them with your own styles or remove the file completely.
+ * Styles for the editor only: frames around the exclusion groups in core's
+ * Styles panel. The attributes, the grid areas of the buttons and the rows of
+ * the frames are set in src/style-buttons.js.
  */
+.block-editor-block-inspector .block-editor-block-styles__variants[data-gallery-styles-groups] {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+
+    // WordPress 7.2+ wraps every two buttons in a row.
+    .block-editor-block-styles__row {
+        display: contents;
+    }
+
+    &::before,
+    &::after {
+        content: "";
+        grid-column: 1 / -1;
+        border: 1px solid #949494;
+        border-radius: 2px;
+        pointer-events: none;
+    }
+
+    &::before {
+        grid-row: var(--gallery-styles-frame-0);
+    }
+
+    &::after {
+        display: none;
+        grid-row: var(--gallery-styles-frame-1);
+    }
+
+    &[data-gallery-styles-groups="2"]::after {
+        display: block;
+    }
+
+    button.block-editor-block-styles__item.block-editor-block-styles__item {
+        width: auto;
+        height: auto;
+        min-height: 40px;
+        padding-inline: 4px;
+    }
+
+    // The frame stands in for the borders of its buttons.
+    button.block-editor-block-styles__item.block-editor-block-styles__item[data-gallery-styles-group] {
+        z-index: 1;
+        min-height: 34px;
+        margin: 3px;
+        border-color: transparent;
+
+        &:not(:focus) {
+            box-shadow: none;
+        }
+    }
+}

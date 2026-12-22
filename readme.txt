@@ -90,7 +90,7 @@ add_filter( 'gallery_styles_groups', function ( $groups ) {
 } );
 `
 
-Styles that are in no group can be combined with all others.
+Styles that are in no group can be combined with all others. In the Styles panel the first two groups are shown in a frame.
 
 = Why don't the scroll styles move in my browser? =
 
@@ -103,6 +103,11 @@ Parallax, Zoom out and Drift use CSS scroll-driven animations. Browsers that don
 3. Option sort by WP modified
 
 == Changelog ==
+
+= Unreleased =
+* Styles that can't be combined are shown in a frame in the Styles panel.
+* Fix: combining styles works again with the new Styles panel in WordPress 7.2. A click on a style removed all styles.
+* Fix: "Reset" in the menu of the Styles panel removes all styles, not only one.
 
 = 1.5.0 - December 7th 2026 =
 * Combine styles

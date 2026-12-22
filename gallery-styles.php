@@ -74,11 +74,11 @@ function gallery_styles_groups() {
  */
 function custom_gutenberg_scripts() {
 
-    // wp_enqueue_style( 'editor-style-index-css',
-    //   plugins_url( '/build/index.css', __FILE__ ),
-    //   array(),
-    //   filemtime( plugin_dir_path( __FILE__ ) . 'build/index.css' )
-    // );
+    wp_enqueue_style( 'gallery-styles-editor',
+      plugins_url( 'build/index.css', __FILE__ ),
+      array(),
+      filemtime( plugin_dir_path( __FILE__ ) . 'build/index.css' )
+    );
 
     $asset = include plugin_dir_path( __FILE__ ) . 'build/index.asset.php';
 
