@@ -105,9 +105,8 @@ Parallax, Zoom out and Drift use CSS scroll-driven animations. Browsers that don
 == Changelog ==
 
 = 1.5.1 - December 22nd 2026 =
-* Styles that can't be combined are shown in a frame in the Styles panel.
-* Fix: combining styles works again with the new Styles panel in WordPress 7.2. A click on a style removed all styles.
-* Fix: "Reset" in the menu of the Styles panel removes all styles, not only one.
+* Styles UI: Use frame for Styles panel groups.
+* Bugfix Combine styles for WordPress 7.2
 
 = 1.5.0 - December 7th 2026 =
 * Combine styles
