@@ -4,7 +4,7 @@ Donate link:       https://www.paypal.com/donate/?hosted_button_id=RSR28JGA4M7JC
 Tags:              gallery block, sort images, exif, photo gallery, image hover
 Requires at least: 6.6
 Tested up to:      7.2
-Stable tag:        1.5.0
+Stable tag:        1.5.1
 Requires PHP:      7.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -104,7 +104,7 @@ Parallax, Zoom out and Drift use CSS scroll-driven animations. Browsers that don
 
 == Changelog ==
 
-= Unreleased =
+= 1.5.1 - December 22nd 2026 =
 * Styles that can't be combined are shown in a frame in the Styles panel.
 * Fix: combining styles works again with the new Styles panel in WordPress 7.2. A click on a style removed all styles.
 * Fix: "Reset" in the menu of the Styles panel removes all styles, not only one.
