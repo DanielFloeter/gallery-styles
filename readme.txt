@@ -62,8 +62,8 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 
 1. Animated, inside lines
 2. Blend mode
-3. Option sort by WP modified
-4. Block styles: Layout, hover and scroll animation can be combined
+3. Block styles: Layout, hover and scroll animation can be combined
+4. Option sort by WP modified
 
 == Changelog ==
 
