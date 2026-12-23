@@ -35,15 +35,16 @@
 						return;
 					}
 					const figure = entry.target;
-					// Works for any number of columns and the mobile layout.
-					const columns = Math.max(
-						1,
-						Math.round( gallery.clientWidth / figure.offsetWidth )
-					);
+					// Count the figures of the same row that are further left. Works
+					// for rows of any length (Hero, last row), Reverse and the
+					// mobile layout.
+					const column = figures.filter(
+						( other ) =>
+							other.offsetTop === figure.offsetTop &&
+							other.offsetLeft < figure.offsetLeft
+					).length;
 					figure.style.transitionDelay =
-						( figures.indexOf( figure ) % columns ) *
-							DELAY_PER_COLUMN +
-						'ms';
+						column * DELAY_PER_COLUMN + 'ms';
 					figure.classList.add( 'is-visible' );
 					observer.unobserve( figure );
 					// Drop the delay afterwards, so Lift reacts at once.
