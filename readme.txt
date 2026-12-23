@@ -64,6 +64,7 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 2. Blend mode
 3. Block styles: Layout, hover and scroll animation can be combined
 4. Option sort by WP modified
+5. Block Style: Fade in, images appear on scroll
 
 == Changelog ==
 
