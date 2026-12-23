@@ -4,7 +4,7 @@ Donate link:       https://www.paypal.com/donate/?hosted_button_id=RSR28JGA4M7JC
 Tags:              gallery block, sort images, exif, photo gallery, image hover
 Requires at least: 6.6
 Tested up to:      7.2
-Stable tag:        1.5.1
+Stable tag:        1.5.2
 Requires PHP:      7.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -68,6 +68,11 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 3. Option sort by WP modified
 
 == Changelog ==
+
+= 1.5.2 =
+* Hide Sort for dynamic galleries
+* Bugfix Dynamic galleries
+* Bugfix Lightbox default
 
 = 1.5.1 - December 22nd 2026 =
 * Styles UI: Use frame for Styles panel groups.
