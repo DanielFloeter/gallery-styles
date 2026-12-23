@@ -31,9 +31,6 @@ Sorts the images of your image gallery by Exif date, title or filename, and adds
 * Sort by upload, ID, title, filename, Exif or date
 * Lightbox (Enlarge on click) as default
 
-= Demo =
-Please check out our demos: [demo.tiptoppress.com/gallery-styles/](https://demo.tiptoppress.com/gallery-styles/)
-
 = Tip Top Press =
 We're [Tip Top Press](http://tiptoppress.com/) and create Gutenberg Blocks for Wordpress. If you want to know about what we're working on and you are interested in backgrounds then you can read all newes storys on our [blog](http://tiptoppress.com/blog/?utm_source=wp.org&utm_medium=readme.txt&utm_campaign=category+archives+block).
 
@@ -66,6 +63,7 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 1. Animated, inside lines
 2. Blend mode
 3. Option sort by WP modified
+4. Block styles: Layout, hover and scroll animation can be combined
 
 == Changelog ==
 
