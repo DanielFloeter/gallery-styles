@@ -69,8 +69,7 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 
 = 1.5.2 =
 * Hide Sort for dynamic galleries
-* Bugfix Dynamic galleries
-* Bugfix Lightbox default
+* Bugfix Dynamic galleries, lightbox default, animate inside lines
 
 = 1.5.1 - December 22nd 2026 =
 * Styles UI: Use frame for Styles panel groups.
