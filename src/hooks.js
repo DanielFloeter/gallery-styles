@@ -205,18 +205,14 @@ function useGalleryLinkForUploads(innerBlockImages, media, linkTo) {
 }
 
 /**
- * Whether the installed WordPress version offers a lightbox
- * ("Expand on click" / "Enlarge image") for the image block.
+ * Whether the gallery block offers the lightbox as a link destination
+ * ("Enlarge on click"). It does since WordPress 6.8, the image block had its
+ * lightbox before that - so its attributes can't tell. PHP checks the version.
  *
- * WordPress 6.5+ uses the `lightbox` attribute, WordPress 6.4 used
- * `behaviors.lightbox`. Older versions have neither.
- *
- * @return {boolean} True when a lightbox attribute exists.
+ * @return {boolean} True when the gallery knows `linkTo: 'lightbox'`.
  */
 function hasLightboxSupport() {
-    const attributes =
-        wp?.blocks?.getBlockType?.('core/image')?.attributes ?? {};
-    return 'lightbox' in attributes || 'behaviors' in attributes;
+    return !!window.galleryStylesConfig?.hasGalleryLightbox;
 }
 
 
@@ -400,7 +396,7 @@ const editInspectorControls = createHigherOrderComponent(
         useGalleryLinkForUploads(innerBlockImages, media, attributes.linkTo);
 
         /**
-         * Issue #10: "Expand on click" as the default link destination.
+         * Issue #10: "Enlarge on click" as the default link destination.
          *
          * Only the `linkTo` attribute of the gallery is set, and only while the
          * gallery is still empty. From there on core writes the lightbox onto
@@ -408,13 +404,16 @@ const editInspectorControls = createHigherOrderComponent(
          * image blocks itself - and cannot end up fighting core over them.
          *
          * A gallery that already has images comes from existing content and is
-         * left untouched.
+         * left untouched. So is a dynamic gallery (WordPress 7.2+): its images
+         * are never inner blocks, it would look new each time it is opened.
          */
         const lightboxSupported = hasLightboxSupport();
 
         const isNewGallery = useRef(null);
         if (isNewGallery.current === null) {
-            isNewGallery.current = (innerBlockImages ?? []).length === 0;
+            isNewGallery.current =
+                !attributes.dynamicContent &&
+                (innerBlockImages ?? []).length === 0;
         }
 
         const defaultApplied = useRef(false);
@@ -589,31 +588,35 @@ const editInspectorControls = createHigherOrderComponent(
                             __nextHasNoMarginBottom
                         />
                     </PanelBody>
-                    <PanelBody
-                        title={__( 'Sort', 'gallery-styles' )}
-                        initialOpen={false}>
-                        <SelectControl
-                            label={__( 'Order by', 'gallery-styles' )}
-                            value={orderBy}
-                            options={[
-                                { label: __( 'As uploaded', 'gallery-styles' ), value: 'db' },
-                                { label: _x( 'Media ID', 'sort criterion', 'gallery-styles' ), value: 'none' },
-                                { label: __( 'File name', 'gallery-styles' ), value: 'name' },
-                                { label: __( 'EXIF created', 'gallery-styles' ), value: 'exifCreated' },
-                                { label: _x( 'WP Title', 'sort criterion', 'gallery-styles' ), value: 'title' },
-                                { label: _x( 'WP date', 'sort criterion', 'gallery-styles' ), value: 'date' },
-                                { label: _x( 'WP modified', 'sort criterion', 'gallery-styles' ), value: 'modified' },
-                                // { label: __( 'Random', 'gallery-styles' ), value: 'random' },
-                            ]}
-                            onChange={(orderBy) => updateImages(sortOrder, orderBy)}
-                            __nextHasNoMarginBottom
-                        />
-                        <ToggleControl
-                            label={__( 'Sort order (asc)', 'gallery-styles' )}
-                            checked={sortOrder}
-                            onChange={(sortOrder) => updateImages(sortOrder, orderBy)}
-                        />
-                    </PanelBody>
+                    { /* A dynamic gallery (WordPress 7.2+) has no image blocks to
+                         sort, core orders its images when it renders them. */ }
+                    {!attributes.dynamicContent && (
+                        <PanelBody
+                            title={__( 'Sort', 'gallery-styles' )}
+                            initialOpen={false}>
+                            <SelectControl
+                                label={__( 'Order by', 'gallery-styles' )}
+                                value={orderBy}
+                                options={[
+                                    { label: __( 'As uploaded', 'gallery-styles' ), value: 'db' },
+                                    { label: _x( 'Media ID', 'sort criterion', 'gallery-styles' ), value: 'none' },
+                                    { label: __( 'File name', 'gallery-styles' ), value: 'name' },
+                                    { label: __( 'EXIF created', 'gallery-styles' ), value: 'exifCreated' },
+                                    { label: _x( 'WP Title', 'sort criterion', 'gallery-styles' ), value: 'title' },
+                                    { label: _x( 'WP date', 'sort criterion', 'gallery-styles' ), value: 'date' },
+                                    { label: _x( 'WP modified', 'sort criterion', 'gallery-styles' ), value: 'modified' },
+                                    // { label: __( 'Random', 'gallery-styles' ), value: 'random' },
+                                ]}
+                                onChange={(orderBy) => updateImages(sortOrder, orderBy)}
+                                __nextHasNoMarginBottom
+                            />
+                            <ToggleControl
+                                label={__( 'Sort order (asc)', 'gallery-styles' )}
+                                checked={sortOrder}
+                                onChange={(sortOrder) => updateImages(sortOrder, orderBy)}
+                            />
+                        </PanelBody>
+                    )}
                 </InspectorControls>
                 <div style={
                     {

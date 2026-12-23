@@ -29,7 +29,7 @@ Sorts the images of your image gallery by Exif date, title or filename, and adds
 * Filter duotone, multiply, luminosity
 * Font-size, font blend-mode
 * Sort by upload, ID, title, filename, Exif or date
-* Lightbox (Expand on click) as default
+* Lightbox (Enlarge on click) as default
 
 = Demo =
 Please check out our demos: [demo.tiptoppress.com/gallery-styles/](https://demo.tiptoppress.com/gallery-styles/)
@@ -54,47 +54,12 @@ e.g.
 
 = How can I 'Link to' a Lightbox =
 
-Since WordPress 6.4 the image block brings its own lightbox, and 'Expand on click' is the default of this plugin for newly inserted galleries. You can change it any time with the 'Link' button in the block toolbar of the gallery.
-On older WordPress versions without a lightbox this plugin sets no default at all. Search for 'Lightbox' in the [Plugins directory](https://wordpress.org/plugins/search/lightbox/), install a Lightbox Plugin you want and choose 'Link images to media files' in the block toolbar.
+Since WordPress 6.8 the gallery block has its own lightbox option, 'Enlarge on click'. This plugin preselects it for newly inserted galleries. You can change it any time with the 'Link' button in the block toolbar of the gallery.
+Galleries in existing posts keep their link settings, opening them in the editor does not change them.
 
-= I use a Lightbox Plugin, why does it not open my gallery images? =
+= Where can I find the styles? =
 
-Lightbox Plugins work on links to the media file, so they need 'Link images to media files'.
-Since WordPress 6.4 this plugin preselects 'Expand on click' instead, which uses the lightbox built into WordPress and leaves no link for your Lightbox Plugin to pick up.
-Select 'Link images to media files' with the 'Link' button in the block toolbar of the gallery and your Lightbox Plugin takes over again. Galleries you created before are not affected.
-
-= Does this change my existing galleries? =
-
-No. The default is only written to galleries you insert after installing this plugin. Galleries in existing posts keep their link settings, opening them in the editor does not change them.
-
-= How can I combine styles? =
-
-Open the gallery's Styles tab and click the style buttons you want, e.g. Hero and Reverse, or Zoom out, Lift and Fade in. A click on an active style removes it again, 'Default' removes all styles.
-
-= How can I keep styles from being combined? =
-
-Styles that can't work together form a group, and only one style of each group can be active on a gallery. If you add a style from a group, it replaces the other style of that group and a notice tells you which one.
-Two groups come out of the box:
-
-* Animate inside lines and Cross, since both draw their lines on the same elements.
-* Parallax, Zoom out and Drift, since all three animate the image while the page scrolls.
-
-Hero, Reverse, Lift and Fade in combine with every style. Lift and Fade in together: a figure only lifts on hover once it has faded in.
-A theme or plugin that brings its own gallery styles can add groups with the `gallery_styles_groups` filter. Use the style names, without `is-style-`:
-
-`
-add_filter( 'gallery_styles_groups', function ( $groups ) {
-    // My hover style can't be combined with the hover styles of this plugin
-    $groups['core/gallery'][] = [ 'animate-inside-lines', 'cross', 'my-hover' ];
-    return $groups;
-} );
-`
-
-Styles that are in no group can be combined with all others. In the Styles panel the first two groups are shown in a frame.
-
-= Why don't the scroll styles move in my browser? =
-
-Parallax, Zoom out and Drift use CSS scroll-driven animations. Browsers that don't support them yet, and visitors who chose reduced motion in their system settings, see the normal gallery. With reduced motion Lift and Fade in stay still as well.
+Select the gallery and open the Styles tab in the block settings. You can choose one or more styles there, e.g. Hero and Lift.
 
 == Screenshots ==
 

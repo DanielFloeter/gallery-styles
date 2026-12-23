@@ -94,7 +94,11 @@ function custom_gutenberg_scripts() {
 
     wp_add_inline_script(
       'block-styles-script',
-      'window.galleryStylesConfig = ' . wp_json_encode( array( 'groups' => gallery_styles_groups() ) ) . ';',
+      'window.galleryStylesConfig = ' . wp_json_encode( array(
+          'groups'             => gallery_styles_groups(),
+          // The gallery block has the link option "Enlarge on click" since 6.8
+          'hasGalleryLightbox' => is_wp_version_compatible( '6.8' ),
+      ) ) . ';',
       'before'
     );
 }
