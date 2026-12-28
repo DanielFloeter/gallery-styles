@@ -68,7 +68,7 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 
 == Changelog ==
 
-= 1.5.2 =
+= 1.5.2 - December 28th 2026 =
 * Hide Sort for dynamic galleries
 * Remove extra gallery wrapper
 * Bugfix Sorting, caption font size, lightbox default
