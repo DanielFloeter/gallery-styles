@@ -70,12 +70,9 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 
 = 1.5.2 =
 * Hide Sort for dynamic galleries
-* Bugfix Dynamic galleries, lightbox default, animate inside lines
-* Bugfix Fade in order with Hero and Reverse
 * Remove extra gallery wrapper
-* Bugfix Caption font size
-* Bugfix Sorting with missing values, EXIF date, sort order label
-* Bugfix Link setting of empty galleries, Fade in when printing, menus behind galleries
+* Bugfix Sorting, caption font size, lightbox default
+* Bugfix Fade in, animate inside lines, menu overlap
 
 = 1.5.1 - December 22nd 2026 =
 * Styles UI: Use frame for Styles panel groups.
