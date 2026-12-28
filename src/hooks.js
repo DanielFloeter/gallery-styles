@@ -406,6 +406,8 @@ const editInspectorControls = createHigherOrderComponent(
          * A gallery that already has images comes from existing content and is
          * left untouched. So is a dynamic gallery (WordPress 7.2+): its images
          * are never inner blocks, it would look new each time it is opened.
+         * And so is a saved gallery without images: it has a `linkTo` already,
+         * core sets one on every gallery. Only a new one starts without.
          */
         const lightboxSupported = hasLightboxSupport();
 
@@ -413,6 +415,7 @@ const editInspectorControls = createHigherOrderComponent(
         if (isNewGallery.current === null) {
             isNewGallery.current =
                 !attributes.dynamicContent &&
+                !attributes.linkTo &&
                 (innerBlockImages ?? []).length === 0;
         }
 
@@ -477,9 +480,8 @@ const editInspectorControls = createHigherOrderComponent(
 
             switch (orderBy) {
                 case 'db': {
-                    // An image the upload order does not know keeps its
-                    // position: `undefined` makes `compareImages()` return 0,
-                    // and sorting is stable.
+                    // Images the upload order does not know yet were added
+                    // later: `undefined` puts them last, see `updateImages()`.
                     const index = uploadOrder.indexOf(image?.attributes?.id);
                     return index === -1 ? undefined : index;
                 }
@@ -496,16 +498,23 @@ const editInspectorControls = createHigherOrderComponent(
                         ? Date.parse(record.modified)
                         : undefined;
                 case 'exifCreated':
-                    return record?.media_details?.image_meta
-                        ?.created_timestamp;
+                    // A string in the REST API, "0" without an EXIF date.
+                    return (
+                        Number(
+                            record?.media_details?.image_meta
+                                ?.created_timestamp
+                        ) || undefined
+                    );
             }
 
             return undefined;
         }
 
         /**
-         * Compare two images. Images whose sort value is unavailable keep
-         * their current position instead of throwing.
+         * Compare two images. Images whose sort value is unavailable go last,
+         * whatever the sort order, and keep their order among themselves.
+         * Calling them equal to every other image would break the sorting of
+         * the others.
          *
          * @param {Object}  a         First inner image block.
          * @param {Object}  b         Second inner image block.
@@ -522,7 +531,7 @@ const editInspectorControls = createHigherOrderComponent(
             const valueB = getSortValue(b, orderBy);
 
             if (valueA === undefined || valueB === undefined) {
-                return 0;
+                return (valueA === undefined) - (valueB === undefined);
             }
             if (valueA < valueB) {
                 return sortOrder ? 1 : -1;
@@ -535,6 +544,10 @@ const editInspectorControls = createHigherOrderComponent(
         }
 
         function updateImages(sortOrder, orderBy) {
+            // Images added since the upload order was written are appended to
+            // it now, before sorting changes their order.
+            const addedIds = imageIds.filter((id) => !uploadOrder.includes(id));
+
             replaceInnerBlocks(
                 clientId,
                 [...(innerBlockImages ?? [])].sort((a, b) =>
@@ -545,7 +558,10 @@ const editInspectorControls = createHigherOrderComponent(
             setAttributes(
                 {
                     orderBy,
-                    sortOrder
+                    sortOrder,
+                    ...(addedIds.length && {
+                        uploadOrder: [...uploadOrder, ...addedIds],
+                    }),
                 });
         }
 
@@ -611,7 +627,7 @@ const editInspectorControls = createHigherOrderComponent(
                                 __nextHasNoMarginBottom
                             />
                             <ToggleControl
-                                label={__( 'Sort order (asc)', 'gallery-styles' )}
+                                label={__( 'Sort descending', 'gallery-styles' )}
                                 checked={sortOrder}
                                 onChange={(sortOrder) => updateImages(sortOrder, orderBy)}
                             />

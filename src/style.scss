@@ -21,6 +21,14 @@ $display-caption: var(--disable-caption, '');
 }
 
 /**
+ * The z-indexes below only order the parts of a gallery. Without a stacking
+ * context of its own, its images would cover the submenus of the theme.
+ */
+.wp-block-gallery.has-nested-images {
+    isolation: isolate;
+}
+
+/**
  * The default style has no class of its own until it is picked: a gallery that
  * was never given a style carries no `is-style-*` class at all, and one whose
  * default style was clicked carries `is-style-default`. Matching everything
@@ -432,5 +440,14 @@ $gs-fade-in-from: translateY(50px) scale(0.96);
     .gs-fade-in-ready .is-style-fade-in.is-style-lift.wp-block-gallery.has-nested-images #{$gs-figure}:not(.is-visible):focus-within {
         transform: $gs-fade-in-from;
         box-shadow: none;
+    }
+}
+
+/* Print all images, also those that have not faded in yet. */
+@media print {
+    .gs-fade-in-ready .is-style-fade-in.wp-block-gallery.has-nested-images #{$gs-figure} {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
     }
 }
