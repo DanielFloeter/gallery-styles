@@ -63,7 +63,6 @@ function addAttributes(settings, name) {
                 },
                 fontSize: {
                     type: 'string',
-                    default: '1.75rem'
                 },
                 sortOrder: {
                     type: 'boolean',

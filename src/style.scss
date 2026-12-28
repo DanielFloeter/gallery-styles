@@ -8,9 +8,9 @@
 $line-color: var(--line-color, #fffffffe);
 $foreground: var(--foreground, #ffffff00);
 $background: var(--background, #ffffff00);
-$blend-mode: var(--blend-mode, 'multiply');
-$text-blend-mode: var(--text-blend-mode, 'normal');
-$font-size: var(--font-size, '1.75rem');
+$blend-mode: var(--blend-mode, multiply);
+$text-blend-mode: var(--text-blend-mode, normal);
+$font-size: var(--font-size, inherit);
 $display-caption: var(--disable-caption, '');
 
 .wp-block-gallery.has-nested-images .wp-block-image a,

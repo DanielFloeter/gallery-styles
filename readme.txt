@@ -72,6 +72,8 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 * Hide Sort for dynamic galleries
 * Bugfix Dynamic galleries, lightbox default, animate inside lines
 * Bugfix Fade in order with Hero and Reverse
+* Remove extra gallery wrapper
+* Bugfix Caption font size
 
 = 1.5.1 - December 22nd 2026 =
 * Styles UI: Use frame for Styles panel groups.

@@ -19,31 +19,49 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 require_once __DIR__ . '/lightbox.php';
 
 /**
- * Write the color and accessing 
- * css variable "--line-color"
+w * Write the options of a gallery as CSS variables, e.g. "--line-color", to the
+ * style attribute of the gallery itself. Options that are not set are left
+ * out, the stylesheet has the default values.
+ *
+ * No wrapper element: the gallery has to stay a direct child of the content,
+ * or the layout rules of the theme (alignment, spacing) don't match it.
  */
-function custom_block_wrapper( $block_content, $block ) {
-    if ( $block['blockName'] === 'core/gallery' ) {
+function add_css_variables( $block_content, $block ) {
+    $attrs     = $block['attrs'] ?? array();
+    $variables = array(
+        '--line-color'      => $attrs['lineColor'] ?? '',
+        '--foreground'      => $attrs['foreground'] ?? '',
+        '--background'      => $attrs['background'] ?? '',
+        '--blend-mode'      => $attrs['blendMode'] ?? '',
+        '--text-blend-mode' => ! empty( $attrs['textBlendMode'] ) ? 'color-dodge' : '',
+        '--font-size'       => $attrs['fontSize'] ?? '',
+        '--disable-caption' => ! empty( $attrs['disableCaption'] ) ? 'hidden' : '',
+    );
 
-        $line_color_styles = (isset( $block['attrs']['lineColor'] ) && $block['attrs']['lineColor'] !== '') ? '--line-color:' . $block['attrs']['lineColor'] : '';
-        $foreground_styles = (isset( $block['attrs']['foreground'] ) && $block['attrs']['foreground'] !== '') ? '--foreground:' . $block['attrs']['foreground'] : '';
-        $background_styles = (isset( $block['attrs']['background'] ) && $block['attrs']['background'] !== '') ? '--background:' . $block['attrs']['background'] : '';
-        $blend_mode_styles = (isset( $block['attrs']['blendMode'] ) && $block['attrs']['blendMode'] !== '') ? '--blend-mode:' . $block['attrs']['blendMode'] : '--blend-mode:multiply';
-        $text_blend_mode_styles = (isset( $block['attrs']['textBlendMode'] ) && $block['attrs']['textBlendMode'] !== '') ? '--text-blend-mode:color-dodge' : '--text-blend-mode:normal';
-        $font_size = (isset( $block['attrs']['fontSize'] ) && $block['attrs']['fontSize'] !== '') ? '--font-size:' . $block['attrs']['fontSize'] : '';
-        $disable_caption = (isset( $block['attrs']['disableCaption'] ) && $block['attrs']['disableCaption'] !== '') ? '--disable-caption:hidden' : '';
-
-        $styles = $line_color_styles . '; ' . $foreground_styles . '; ' . $background_styles . '; ' . $disable_caption . '; ' . $blend_mode_styles . '; ' . $text_blend_mode_styles . '; ' . $font_size;
-
-        $content = '<div style="' . esc_attr($styles) . '">';
-        $content .= $block_content;
-        $content .= '</div>';
-        return $content;
+    $styles = '';
+    foreach ( $variables as $name => $value ) {
+        if ( is_scalar( $value ) && '' !== (string) $value ) {
+            $styles .= $name . ':' . $value . ';';
+        }
     }
-    return $block_content;
+
+    if ( '' === $styles ) {
+        return $block_content;
+    }
+
+    $tags = new \WP_HTML_Tag_Processor( $block_content );
+    if ( ! $tags->next_tag( array( 'class_name' => 'wp-block-gallery' ) ) ) {
+        return $block_content;
+    }
+
+    // Keep the styles core writes there, e.g. border, spacing and colors.
+    $existing = $tags->get_attribute( 'style' );
+    $existing = is_string( $existing ) ? rtrim( trim( $existing ), ';' ) : '';
+    $tags->set_attribute( 'style', ( '' !== $existing ? $existing . ';' : '' ) . $styles );
+
+    return $tags->get_updated_html();
 }
- 
-add_filter( 'render_block', __NAMESPACE__ . '\custom_block_wrapper', 10, 2 );
+add_filter( 'render_block_core/gallery', __NAMESPACE__ . '\add_css_variables', 10, 2 );
 
 /**
  * Styles that can't be combined, per block. At most one style of a group can
