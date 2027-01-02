@@ -537,8 +537,8 @@ $gs-caption-hidden: '&:not(:hover, :focus-within, .is-selected) figcaption';
 }
 
 /**
- * Appear: the caption covers the whole image and darkens it, the text shrinks
- * into the center.
+ * Appear: the caption covers the whole image without darkening it, the text
+ * shrinks into the center.
  */
 .is-style-caption-appear:not(.is-style-caption-slide).wp-block-gallery.has-nested-images #{$gs-caption-figure} {
     figcaption {
@@ -549,7 +549,8 @@ $gs-caption-hidden: '&:not(:hover, :focus-within, .is-selected) figcaption';
         align-content: safe center;
         line-height: 1.3;
         overflow-wrap: anywhere;
-        background: rgb(11 35 37 / 0.45);
+        // Removes core's gradient as well.
+        background: none;
         transition: transform 0.35s, opacity 0.35s;
         // The image below gets the cursor and the clicks.
         pointer-events: none;
@@ -561,13 +562,6 @@ $gs-caption-hidden: '&:not(:hover, :focus-within, .is-selected) figcaption';
 
     &.is-selected figcaption {
         pointer-events: auto;
-    }
-
-    // The caption would darken the drawings of the other styles. Its padding
-    // keeps the text clear of them.
-    &:before,
-    &:after {
-        z-index: 100;
     }
 
     @media screen and (hover: hover) {
