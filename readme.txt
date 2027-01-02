@@ -22,7 +22,7 @@ Sorts the images of your image gallery by Exif date, title or filename, and adds
 * Corners hover style, corner brackets like a viewfinder
 * Hero style, first image large
 * Reverse layout style
-* Scroll styles: Parallax, Zoom
+* Parallax scroll style
 * Lift hover style
 * Fade in style, images appear on scroll
 * Combine styles
@@ -72,6 +72,7 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 
 = Unreleased =
 * New hover styles Frame and Corners
+* Remove the scroll styles Zoom out and Drift
 
 = 1.5.2 - December 28th 2026 =
 * Hide Sort for dynamic galleries

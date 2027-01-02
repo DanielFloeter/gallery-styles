@@ -69,10 +69,9 @@ add_filter( 'render_block_core/gallery', __NAMESPACE__ . '\add_css_variables', 1
  * others of its group. Styles in no group combine with all others.
  *
  * Lines, Cross, Frame and Corners are hover effects that all draw on
- * ::before of the figure. Parallax and Zoom both
- * animate the transform of the img while the page scrolls. Hero and Reverse
- * only change the layout, Lift and Fade in move the figure, not the img - they
- * combine with every style.
+ * ::before of the figure. Hero and Reverse only change the layout, Parallax
+ * moves the img, Lift and Fade in move the figure, not the img - they combine
+ * with every style.
  *
  * @return array Groups of style names (without `is-style-`), keyed by block name.
  */
@@ -80,7 +79,6 @@ function gallery_styles_groups() {
     $groups = apply_filters( 'gallery_styles_groups', array(
         'core/gallery' => array(
             array( 'animate-inside-lines', 'cross', 'frame', 'corners' ),
-            array( 'parallax', 'zoom-out' ),
         ),
     ) );
 

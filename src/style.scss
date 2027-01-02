@@ -473,8 +473,8 @@ $display-caption: var(--disable-caption, '');
 }
 
 /**
- * Issue #17: Parallax and Zoom animate the img while the page
- * scrolls, with CSS scroll-driven animations only. Lift is a hover
+ * Issue #17: Parallax animates the img while the page scrolls, with CSS
+ * scroll-driven animations only. Lift is a hover
  * effect, Fade in fades the figures in (see src/fade-in.js). Browsers without
  * `animation-timeline` and visitors who prefer reduced motion see the normal
  * gallery.
@@ -496,10 +496,6 @@ $gs-fade-in-from: translateY(50px) scale(0.96);
     from { transform: translateY(-20%) scale(1.5); }
     to { transform: translateY(20%) scale(1.5); }
 }
-@keyframes gs-zoom-out {
-    from { transform: scale(1.6); }
-    to { transform: none; }
-}
 
 @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
@@ -512,8 +508,7 @@ $gs-fade-in-from: translateY(50px) scale(0.96);
          * `clip`, not `hidden`: `overflow: hidden` makes the figure a scroll
          * container, `view()` then measures against it and nothing moves.
          */
-        .is-style-parallax.wp-block-gallery.has-nested-images #{$gs-figure},
-        .is-style-zoom-out.wp-block-gallery.has-nested-images #{$gs-figure} {
+        .is-style-parallax.wp-block-gallery.has-nested-images #{$gs-figure} {
             overflow: clip;
         }
 
@@ -523,29 +518,11 @@ $gs-fade-in-from: translateY(50px) scale(0.96);
             animation-fill-mode: both;
             animation-timeline: view(block);
         }
-
-        .is-style-zoom-out.wp-block-gallery.has-nested-images .wp-block-image img {
-            animation-name: gs-zoom-out;
-            animation-timing-function: linear;
-            animation-fill-mode: both;
-            animation-timeline: view(block);
-            animation-range: entry 0% cover 55%;
-        }
-
-        /*
-         * The two of them can't be combined (see `gallery_styles_groups()`).
-         * Should both classes still end up on a gallery - typed into
-         * "Additional CSS class(es)" - Parallax wins.
-         */
-        .is-style-parallax.is-style-zoom-out.wp-block-gallery.has-nested-images .wp-block-image img {
-            animation-name: gs-parallax;
-            animation-range: normal;
-        }
     }
 
     /*
-     * Lift moves the figure, not the img, so it combines with the scroll
-     * styles - an image zoom of its own would be overridden by them. The
+     * Lift moves the figure, not the img, so it combines with
+     * Parallax - an image zoom of its own would be overridden by it. The
      * `background` transition keeps the color hover of the other styles, and
      * the lines of Lines and Cross rise with the figure.
      */
