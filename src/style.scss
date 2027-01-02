@@ -90,6 +90,8 @@ $display-caption: var(--disable-caption, '');
         box-shadow: unset;
         z-index: 1;
         mix-blend-mode: $text-blend-mode;
+        // The lines cover the image, its cursor and clicks have to get through.
+        pointer-events: none;
     }
     &:before {
         border-top: 1px solid $line-color;
@@ -175,6 +177,17 @@ $display-caption: var(--disable-caption, '');
         overflow-y: hidden;
     }
 
+    // The icon of core's "Enlarge on click" would collide with the lines. The
+    // lines don't appear on focus, so keyboard users still get to see it.
+    > button {
+        // Core shows a hand on the button, keep the magnifier of the image.
+        cursor: zoom-in;
+
+        &:not(:focus-visible) {
+            opacity: 0;
+        }
+    }
+
     /*
      * In the editor `::after` of the figure belongs to core: it draws the
      * outline of hovered and selected blocks and is moved to the edge of the
@@ -213,10 +226,10 @@ $display-caption: var(--disable-caption, '');
 }
 
 /**
- * Cross and Animate inside lines both draw on ::before/::after and move the
+ * Cross and Animate lines both draw on ::before/::after and move the
  * figcaption, so they can't be combined (see `gallery_styles_groups()`). Should
  * both classes still end up on a gallery - typed into "Additional CSS
- * class(es)" - Animate inside lines wins and Cross stays out of the way.
+ * class(es)" - Animate lines wins and Cross stays out of the way.
  */
 .is-style-cross:not(.is-style-animate-inside-lines).wp-block-gallery.has-nested-images .wp-block-image {
 
@@ -279,6 +292,160 @@ $display-caption: var(--disable-caption, '');
 }
 
 /**
+ * Issue #20: Frame and Corners. Both draw on ::before of the figure, like
+ * Animate lines and Cross, so the four can't be combined (see
+ * `gallery_styles_groups()`). Should several classes still end up on a gallery,
+ * the first one in that list wins. The colors of the image come from the
+ * default rules above, which match these styles as well.
+ *
+ * The default rules lift links and captions to z-index 99. The drawing has to
+ * be above the link, and the caption, later in the document, above the drawing.
+ */
+@mixin gs-hover-drawing {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    box-sizing: border-box;
+    // Core's blur behind the caption uses ::before as well.
+    height: unset;
+    max-height: unset;
+    backdrop-filter: unset;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/**
+ * Frame: the image grows, cropped by the figure, and a transparent frame with a
+ * thin line at its inner edge moves in from outside.
+ */
+.is-style-frame:not(.is-style-animate-inside-lines):not(.is-style-cross).wp-block-gallery.has-nested-images .wp-block-image {
+
+    overflow: hidden;
+
+    &:before {
+        @include gs-hover-drawing;
+        mask: unset;
+        // Percentages of margin always refer to the width, so the frame is
+        // equally wide on all sides.
+        margin: 5%;
+        // The border is the line, the shadow around it is the frame.
+        border: 2px solid $line-color;
+        box-shadow: 0 0 0 100vmax color-mix(in srgb, $line-color 60%, transparent);
+        transform: scale(1.4);
+        transition: opacity 0.35s, transform 0.35s;
+    }
+
+    img {
+        transition: transform 0.35s;
+    }
+
+    figcaption {
+        z-index: 100;
+    }
+
+    &:hover,
+    &:focus-within {
+        &:before {
+            opacity: 1;
+            transform: none;
+        }
+        img {
+            transform: scale(1.15);
+        }
+    }
+
+    // Round images: the figure crops image and frame to the same shape.
+    &.is-style-rounded:not(:has(figcaption)),
+    &.is-style-rounded:not(:has(figcaption)):before {
+        border-radius: 9999px;
+    }
+
+    // Core puts the caption of these images below the image, where the frame
+    // would enclose it and the growing image would cover it.
+    &:is(.is-style-rounded, .has-custom-border):has(figcaption) {
+        &:before {
+            content: none;
+        }
+        img {
+            transform: none;
+        }
+    }
+
+    // Reduced motion: the frame only fades in, the image stays still.
+    @media (prefers-reduced-motion: reduce) {
+        &:before,
+        &:is(:hover, :focus-within) img {
+            transform: none;
+        }
+    }
+}
+
+/**
+ * Corners: four brackets move in from the corners of the image, which itself
+ * stays still.
+ */
+.is-style-corners:not(.is-style-animate-inside-lines):not(.is-style-cross):not(.is-style-frame).wp-block-gallery.has-nested-images .wp-block-image {
+    // The percentages keep the brackets of very small images apart.
+    --gs-corner-size: min(50px, 40%);
+    --gs-corner-width: 5px;
+    --gs-corner-gap: min(20px, 8%);
+
+    @media (max-width: 600px) {
+        --gs-corner-size: min(30px, 40%);
+        --gs-corner-width: 3px;
+        --gs-corner-gap: min(12px, 8%);
+    }
+
+    &:before {
+        @include gs-hover-drawing;
+        margin: 0;
+        border: var(--gs-corner-width) solid $line-color;
+        // One square in each corner: only the brackets of the border are left.
+        mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000),
+            linear-gradient(#000, #000), linear-gradient(#000, #000);
+        mask-position: 0 0, 100% 0, 0 100%, 100% 100%;
+        mask-size: var(--gs-corner-size) var(--gs-corner-size);
+        mask-repeat: no-repeat;
+        transition: opacity 0.4s, margin 0.4s;
+    }
+
+    figcaption {
+        z-index: 100;
+    }
+
+    &:hover:before,
+    &:focus-within:before {
+        opacity: 1;
+        margin: var(--gs-corner-gap);
+    }
+
+    // The icon of core's "Enlarge on click" would collide with the upper right
+    // bracket. Only invisible, not removed: the button opens the lightbox with
+    // the keyboard, and the brackets show its focus. Images without brackets,
+    // see below, keep the icon.
+    &:not(:is(.is-style-rounded, .has-custom-border):has(figcaption)) > button {
+        opacity: 0;
+        // Core shows a hand on the button, keep the magnifier of the image.
+        cursor: zoom-in;
+    }
+
+    // As in Frame: the caption of these images is below the image, the lower
+    // brackets would be drawn on it.
+    &:is(.is-style-rounded, .has-custom-border):has(figcaption):before {
+        content: none;
+    }
+
+    // Reduced motion: the corners only fade in, at their final position.
+    @media (prefers-reduced-motion: reduce) {
+        &:before {
+            margin: var(--gs-corner-gap);
+            transition: opacity 0.4s;
+        }
+    }
+}
+
+/**
  * The first image takes a row of its own, the others follow in the chosen
  * number of columns. Core sets the image widths with `:not(#individual-image)`,
  * which carries the weight of an id, so this rule repeats it to win. The
@@ -305,8 +472,8 @@ $display-caption: var(--disable-caption, '');
 }
 
 /**
- * Issue #17: Parallax, Zoom out and Drift animate the img while
- * the page scrolls, with CSS scroll-driven animations only. Lift is a hover
+ * Issue #17: Parallax and Zoom out animate the img while the page
+ * scrolls, with CSS scroll-driven animations only. Lift is a hover
  * effect, Fade in fades the figures in (see src/fade-in.js). Browsers without
  * `animation-timeline` and visitors who prefer reduced motion see the normal
  * gallery.
@@ -332,14 +499,6 @@ $gs-fade-in-from: translateY(50px) scale(0.96);
     from { transform: scale(1.6); }
     to { transform: none; }
 }
-@keyframes gs-drift {
-    from { transform: scale(1.05) translate(-4%, 4%); }
-    to { transform: scale(1.35) translate(4%, -4%); }
-}
-@keyframes gs-drift-r {
-    from { transform: scale(1.05) translate(4%, 4%); }
-    to { transform: scale(1.35) translate(-4%, -4%); }
-}
 
 @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
@@ -353,8 +512,7 @@ $gs-fade-in-from: translateY(50px) scale(0.96);
          * container, `view()` then measures against it and nothing moves.
          */
         .is-style-parallax.wp-block-gallery.has-nested-images #{$gs-figure},
-        .is-style-zoom-out.wp-block-gallery.has-nested-images #{$gs-figure},
-        .is-style-drift.wp-block-gallery.has-nested-images #{$gs-figure} {
+        .is-style-zoom-out.wp-block-gallery.has-nested-images #{$gs-figure} {
             overflow: clip;
         }
 
@@ -373,28 +531,12 @@ $gs-fade-in-from: translateY(50px) scale(0.96);
             animation-range: entry 0% cover 55%;
         }
 
-        .is-style-drift.wp-block-gallery.has-nested-images .wp-block-image img {
-            animation-name: gs-drift;
-            animation-timing-function: linear;
-            animation-fill-mode: both;
-            animation-timeline: view(block);
-        }
-        // Every second image pans the other way.
-        .is-style-drift.wp-block-gallery.has-nested-images .wp-block-image:nth-child(even) img {
-            animation-name: gs-drift-r;
-        }
-
         /*
-         * The three of them can't be combined (see `gallery_styles_groups()`).
-         * Should several classes still end up on a gallery - typed into
-         * "Additional CSS class(es)" - Parallax wins, then Zoom out.
+         * The two of them can't be combined (see `gallery_styles_groups()`).
+         * Should both classes still end up on a gallery - typed into
+         * "Additional CSS class(es)" - Parallax wins.
          */
-        .is-style-zoom-out.is-style-drift.wp-block-gallery.has-nested-images .wp-block-image img {
-            animation-name: gs-zoom-out;
-            animation-range: entry 0% cover 55%;
-        }
-        .is-style-parallax.is-style-zoom-out.wp-block-gallery.has-nested-images .wp-block-image img,
-        .is-style-parallax.is-style-drift.wp-block-gallery.has-nested-images .wp-block-image img {
+        .is-style-parallax.is-style-zoom-out.wp-block-gallery.has-nested-images .wp-block-image img {
             animation-name: gs-parallax;
             animation-range: normal;
         }
@@ -404,7 +546,7 @@ $gs-fade-in-from: translateY(50px) scale(0.96);
      * Lift moves the figure, not the img, so it combines with the scroll
      * styles - an image zoom of its own would be overridden by them. The
      * `background` transition keeps the color hover of the other styles, and
-     * the lines of Animate inside lines and Cross rise with the figure.
+     * the lines of Animate lines and Cross rise with the figure.
      */
     .is-style-lift.wp-block-gallery.has-nested-images #{$gs-figure} {
         transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.35s;

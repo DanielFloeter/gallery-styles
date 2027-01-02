@@ -16,11 +16,13 @@ Sort gallery images by Exif date, title or filename, plus hover styles, colors a
 Sorts the images of your image gallery by Exif date, title or filename, and adds hover and scroll styles, color and duotone filters to the WordPress gallery block. Styles can be combined.
 
 = Features =
-* Animated, inside lines style
+* Animate lines hover style
 * Cross hover style
+* Frame hover style, the image grows inside a transparent frame
+* Corners hover style, corner brackets like a viewfinder
 * Hero style, first image large
 * Reverse layout style
-* Scroll styles: Parallax, Zoom out, Drift
+* Scroll styles: Parallax, Zoom out
 * Lift hover style
 * Fade in style, images appear on scroll
 * Combine styles
@@ -60,13 +62,16 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 
 == Screenshots ==
 
-1. Animated, inside lines
+1. Block Style: Animate lines
 2. Blend mode
 3. Block styles: Layout, hover and scroll animation can be combined
 4. Option sort by WP modified
 5. Block Style: Fade in, images appear on scroll
 
 == Changelog ==
+
+= Unreleased =
+* New hover styles Frame and Corners
 
 = 1.5.2 - December 28th 2026 =
 * Hide Sort for dynamic galleries

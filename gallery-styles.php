@@ -68,8 +68,8 @@ add_filter( 'render_block_core/gallery', __NAMESPACE__ . '\add_css_variables', 1
  * be active on a block: adding one in the "Combine styles" panel replaces the
  * others of its group. Styles in no group combine with all others.
  *
- * Animate inside lines and Cross are hover effects that both draw on
- * ::before/::after and move the figcaption. Parallax, Zoom out and Drift all
+ * Animate lines, Cross, Frame and Corners are hover effects that all draw on
+ * ::before of the figure. Parallax and Zoom out both
  * animate the transform of the img while the page scrolls. Hero and Reverse
  * only change the layout, Lift and Fade in move the figure, not the img - they
  * combine with every style.
@@ -79,8 +79,8 @@ add_filter( 'render_block_core/gallery', __NAMESPACE__ . '\add_css_variables', 1
 function gallery_styles_groups() {
     $groups = apply_filters( 'gallery_styles_groups', array(
         'core/gallery' => array(
-            array( 'animate-inside-lines', 'cross' ),
-            array( 'parallax', 'zoom-out', 'drift' ),
+            array( 'animate-inside-lines', 'cross', 'frame', 'corners' ),
+            array( 'parallax', 'zoom-out' ),
         ),
     ) );
 
