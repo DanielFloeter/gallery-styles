@@ -68,8 +68,8 @@ add_filter( 'render_block_core/gallery', __NAMESPACE__ . '\add_css_variables', 1
  * be active on a block: adding one in the "Combine styles" panel replaces the
  * others of its group. Styles in no group combine with all others.
  *
- * Animate lines, Cross, Frame and Corners are hover effects that all draw on
- * ::before of the figure. Parallax and Zoom out both
+ * Lines, Cross, Frame and Corners are hover effects that all draw on
+ * ::before of the figure. Parallax and Zoom both
  * animate the transform of the img while the page scrolls. Hero and Reverse
  * only change the layout, Lift and Fade in move the figure, not the img - they
  * combine with every style.
