@@ -18,7 +18,7 @@ Sorts the images of your image gallery by Exif date, title or filename, and adds
 = Features =
 * Lines hover style
 * Cross hover style
-* Frame hover style, the image grows inside a transparent frame
+* Frame hover style, a transparent frame with a thin line
 * Corners hover style, corner brackets like a viewfinder
 * Hero style, first image large
 * Reverse layout style
@@ -73,7 +73,6 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 
 = Unreleased =
 * New hover styles Frame, Corners and Zoom
-* Remove the scroll styles Zoom out and Drift
 
 = 1.5.2 - December 28th 2026 =
 * Hide Sort for dynamic galleries

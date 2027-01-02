@@ -159,9 +159,6 @@ $display-caption: var(--disable-caption, '');
         figcaption {
             z-index: 99;
         }
-        figcaption{
-            transform: translate3d(0,0,0);
-        }
     }
     figcaption {
         bottom: unset;
@@ -172,8 +169,6 @@ $display-caption: var(--disable-caption, '');
         margin-top: 0;
         color: $line-color;
         mix-blend-mode: $text-blend-mode;
-        transform: translate3d(0,-20px,0);
-        transition: transform 0.35s;
         overflow-y: hidden;
     }
 
@@ -215,7 +210,7 @@ $display-caption: var(--disable-caption, '');
 }
 
 /**
- * Cross and Lines both draw on ::before/::after and move the
+ * Cross and Lines both draw on ::before/::after and place the
  * figcaption, so they can't be combined (see `gallery_styles_groups()`). Should
  * both classes still end up on a gallery - typed into "Additional CSS
  * class(es)" - Lines wins and Cross stays out of the way.
@@ -245,8 +240,6 @@ $display-caption: var(--disable-caption, '');
     }
 
     img {
-        transition: opacity 0.35s, transform 0.35s;
-        transform: scale(1.15);
         mix-blend-mode: $blend-mode;
     }
 
@@ -257,9 +250,6 @@ $display-caption: var(--disable-caption, '');
         }
         &:after {
             transform: translate3d(-50%, -50%, 0) rotate(-45deg);
-        }
-        img {
-            transform: scale(1);
         }
     }
 
@@ -272,14 +262,10 @@ $display-caption: var(--disable-caption, '');
         margin-top: 0;
         color: $line-color;
         mix-blend-mode: $text-blend-mode;
-        transform: translate3d(0,-50px,0);
-        transition: transform 0.35s;
+        // Above the center, where the lines cross.
+        transform: translate3d(0,-30px,0);
         overflow-y: hidden;
     }
-
-    &:hover figcaption{
-        transform: translate3d(0,-30px,0);
-    } 
 }
 
 /**
@@ -307,8 +293,8 @@ $display-caption: var(--disable-caption, '');
 }
 
 /**
- * Frame: the image grows, cropped by the figure, and a transparent frame with a
- * thin line at its inner edge moves in from outside.
+ * Frame: a transparent frame with a thin line at its inner edge moves in from
+ * outside. The image itself stays still, only Zoom lets it grow.
  */
 .is-style-frame:not(.is-style-animate-inside-lines):not(.is-style-cross).wp-block-gallery.has-nested-images .wp-block-image {
 
@@ -327,10 +313,6 @@ $display-caption: var(--disable-caption, '');
         transition: opacity 0.35s, transform 0.35s;
     }
 
-    img {
-        transition: transform 0.35s;
-    }
-
     figcaption {
         z-index: 100;
     }
@@ -341,9 +323,6 @@ $display-caption: var(--disable-caption, '');
             opacity: 1;
             transform: none;
         }
-        img {
-            transform: scale(1.15);
-        }
     }
 
     // Round images: the figure crops image and frame to the same shape.
@@ -353,20 +332,14 @@ $display-caption: var(--disable-caption, '');
     }
 
     // Core puts the caption of these images below the image, where the frame
-    // would enclose it and the growing image would cover it.
-    &:is(.is-style-rounded, .has-custom-border):has(figcaption) {
-        &:before {
-            content: none;
-        }
-        img {
-            transform: none;
-        }
+    // would enclose it.
+    &:is(.is-style-rounded, .has-custom-border):has(figcaption):before {
+        content: none;
     }
 
-    // Reduced motion: the frame only fades in, the image stays still.
+    // Reduced motion: the frame only fades in.
     @media (prefers-reduced-motion: reduce) {
-        &:before,
-        &:is(:hover, :focus-within) img {
+        &:before {
             transform: none;
         }
     }
@@ -430,20 +403,18 @@ $display-caption: var(--disable-caption, '');
  * Zoom: the image grows, cropped by the figure.
  *
  * It uses the property `scale`, not `transform`: Parallax animates `transform`,
- * and both add up, so Zoom combines with every style. Cross and Frame scale the
- * image with `transform` on hover themselves, there only Zoom does it.
+ * and both add up, so Zoom combines with every style.
  */
 @media (prefers-reduced-motion: no-preference) {
     .is-style-zoom-in.wp-block-gallery.has-nested-images figure.wp-block-image:not(#individual-image) {
 
         // Core puts the caption of these images below the image, the growing
-        // image would cover it, so it stays still as in Frame.
+        // image would cover it, so it stays still.
         &:not(:is(.is-style-rounded, .has-custom-border):has(figcaption)) {
             // Parallax needs `clip` as well, see there.
             overflow: clip;
 
             img {
-                transform: none;
                 transition: scale 0.6s ease;
             }
 

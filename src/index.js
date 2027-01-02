@@ -127,7 +127,7 @@ addFilter(
     { name: 'parallax', label: __( 'Parallax', 'gallery-styles' ) },
     { name: 'animate-inside-lines', label: _x( 'Lines', 'block style: lines are drawn inside the image on hover', 'gallery-styles' ) },
     { name: 'cross', label: __( 'Cross', 'gallery-styles' ) },
-    { name: 'frame', label: _x( 'Frame', 'block style: the image grows and a transparent frame with a thin line appears on hover', 'gallery-styles' ) },
+    { name: 'frame', label: _x( 'Frame', 'block style: a transparent frame with a thin line appears on hover', 'gallery-styles' ) },
     { name: 'corners', label: _x( 'Corners', 'block style: corner brackets appear on the image on hover', 'gallery-styles' ) },
 ].forEach(element => {
     wp.blocks.registerBlockStyle(
