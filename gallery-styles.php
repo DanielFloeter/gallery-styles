@@ -70,8 +70,8 @@ add_filter( 'render_block_core/gallery', __NAMESPACE__ . '\add_css_variables', 1
  *
  * Lines, Cross, Frame and Corners are hover effects that all draw on
  * ::before of the figure. Hero and Reverse only change the layout, Parallax
- * moves the img, Lift and Fade in move the figure, not the img - they combine
- * with every style.
+ * moves the img, Lift and Fade in move the figure, not the img, and Zoom scales
+ * the img with a property of its own - they combine with every style.
  *
  * @return array Groups of style names (without `is-style-`), keyed by block name.
  */

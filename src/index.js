@@ -122,6 +122,7 @@ addFilter(
     { name: 'hero', label: _x( 'Hero', 'block style: the first image spans a whole row', 'gallery-styles' ) },
     { name: 'reverse', label: _x( 'Reverse', 'block style: the gallery is shown in reverse order, bottom up and right to left', 'gallery-styles' ) },
     { name: 'lift', label: _x( 'Lift', 'block style: the image rises with a shadow on hover', 'gallery-styles' ) },
+    { name: 'zoom-in', label: _x( 'Zoom', 'block style: the image grows inside its frame on hover', 'gallery-styles' ) },
     { name: 'fade-in', label: _x( 'Fade in', 'block style: images fade in when they enter the viewport', 'gallery-styles' ) },
     { name: 'parallax', label: __( 'Parallax', 'gallery-styles' ) },
     { name: 'animate-inside-lines', label: _x( 'Lines', 'block style: lines are drawn inside the image on hover', 'gallery-styles' ) },

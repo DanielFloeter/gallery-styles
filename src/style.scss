@@ -427,6 +427,40 @@ $display-caption: var(--disable-caption, '');
 }
 
 /**
+ * Zoom: the image grows, cropped by the figure.
+ *
+ * It uses the property `scale`, not `transform`: Parallax animates `transform`,
+ * and both add up, so Zoom combines with every style. Cross and Frame scale the
+ * image with `transform` on hover themselves, there only Zoom does it.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    .is-style-zoom-in.wp-block-gallery.has-nested-images figure.wp-block-image:not(#individual-image) {
+
+        // Core puts the caption of these images below the image, the growing
+        // image would cover it, so it stays still as in Frame.
+        &:not(:is(.is-style-rounded, .has-custom-border):has(figcaption)) {
+            // Parallax needs `clip` as well, see there.
+            overflow: clip;
+
+            img {
+                transform: none;
+                transition: scale 0.6s ease;
+            }
+
+            &:hover img,
+            &:focus-within img {
+                scale: 1.1;
+            }
+        }
+
+        // Round images: the figure crops the image to the same shape.
+        &.is-style-rounded:not(:has(figcaption)) {
+            border-radius: 9999px;
+        }
+    }
+}
+
+/**
  * All hover effects hide the icon of core's "Enlarge on click", it would collide
  * with their drawings. The magnifier of the mouse pointer shows instead that
  * the image can be enlarged, also on the button, where core shows a hand.
@@ -435,7 +469,7 @@ $display-caption: var(--disable-caption, '');
  * and on keyboard focus the icon appears. Corners doesn't need it there, its
  * brackets show the focus - except on images without brackets, see above.
  */
-:is(.is-style-animate-inside-lines, .is-style-cross, .is-style-frame, .is-style-corners, .is-style-lift).wp-block-gallery.has-nested-images .wp-block-image > button {
+:is(.is-style-animate-inside-lines, .is-style-cross, .is-style-frame, .is-style-corners, .is-style-lift, .is-style-zoom-in).wp-block-gallery.has-nested-images .wp-block-image > button {
     cursor: zoom-in;
 
     &:not(:focus-visible) {

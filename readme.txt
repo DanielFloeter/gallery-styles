@@ -24,6 +24,7 @@ Sorts the images of your image gallery by Exif date, title or filename, and adds
 * Reverse layout style
 * Parallax scroll style
 * Lift hover style
+* Zoom hover style, the image grows inside its frame
 * Fade in style, images appear on scroll
 * Combine styles
 * Disable captions
@@ -71,7 +72,7 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 == Changelog ==
 
 = Unreleased =
-* New hover styles Frame and Corners
+* New hover styles Frame, Corners and Zoom
 * Remove the scroll styles Zoom out and Drift
 
 = 1.5.2 - December 28th 2026 =
