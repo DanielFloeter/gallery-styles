@@ -124,6 +124,7 @@ addFilter(
     { name: 'lift', label: _x( 'Lift', 'block style: the image rises with a shadow on hover', 'gallery-styles' ) },
     { name: 'zoom-in', label: _x( 'Zoom', 'block style: the image grows inside its frame on hover', 'gallery-styles' ) },
     { name: 'fade-in', label: _x( 'Fade in', 'block style: images fade in when they enter the viewport', 'gallery-styles' ) },
+    { name: 'border', label: _x( 'Border', 'block style: a frame lights up around the image when it enters the viewport', 'gallery-styles' ) },
     { name: 'parallax', label: __( 'Parallax', 'gallery-styles' ) },
     { name: 'animate-inside-lines', label: _x( 'Lines', 'block style: lines are drawn inside the image on hover', 'gallery-styles' ) },
     { name: 'cross', label: __( 'Cross', 'gallery-styles' ) },

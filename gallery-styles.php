@@ -71,7 +71,8 @@ add_filter( 'render_block_core/gallery', __NAMESPACE__ . '\add_css_variables', 1
  * Lines, Cross, Frame and Corners are hover effects that all draw on
  * ::before of the figure. Hero and Reverse only change the layout, Parallax
  * moves the img, Lift and Fade in move the figure, not the img, and Zoom scales
- * the img with a property of its own - they combine with every style.
+ * the img with a property of its own, Border adds an element for its frame -
+ * they combine with every style.
  *
  * @return array Groups of style names (without `is-style-`), keyed by block name.
  */
@@ -136,16 +137,16 @@ function custom_gutenberg_styles() {
 add_action( 'enqueue_block_assets', __NAMESPACE__ . '\custom_gutenberg_styles' );
 
 /**
- * Enqueue the view script of the Fade in style, only on pages that render a
- * gallery with that style. It fades the figures in as they enter the viewport;
- * without it they simply stay visible.
+ * Enqueue the view script of the styles Fade in and Border, only on pages that
+ * render a gallery with one of them. It fades the figures in or lights up their
+ * frames as they enter the viewport; without it they simply stay visible.
  *
  * Printed in the footer: block themes render the content before the head is
  * printed, classic themes after, so the footer works for both.
  */
 function enqueue_fade_in_script( $block_content, $block ) {
     $class_name = $block['attrs']['className'] ?? '';
-    if ( ! preg_match( '/(^|\s)is-style-fade-in(\s|$)/', $class_name ) ) {
+    if ( ! preg_match( '/(^|\s)is-style-(fade-in|border)(\s|$)/', $class_name ) ) {
         return $block_content;
     }
 

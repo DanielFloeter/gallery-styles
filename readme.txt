@@ -28,6 +28,7 @@ Sorts the images of your image gallery by Exif date, title or filename, and adds
 * Lift hover style
 * Zoom hover style, the image grows inside its frame
 * Fade in style, images appear on scroll
+* Border style, a frame lights up around each image on scroll
 * Combine styles
 * Disable captions
 * Foreground-, background and text colorpicker
@@ -76,6 +77,8 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 = Unreleased =
 * New hover styles Frame, Corners and Zoom
 * New hover styles for captions: Slide and Appear
+* New style Border, a frame lights up when an image appears
+* Fade in: the images appear one after the other, row by row
 
 = 1.5.2 - December 28th 2026 =
 * Hide Sort for dynamic galleries
