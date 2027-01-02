@@ -527,8 +527,8 @@ $gs-fade-in-from: translateY(50px) scale(0.96);
  * and without "Crop images to fit".
  */
 @keyframes gs-parallax {
-    from { transform: translateY(-20%) scale(1.5); }
-    to { transform: translateY(20%) scale(1.5); }
+    from { transform: translateY(-33%) scale(1.7); }
+    to { transform: translateY(33%) scale(1.7); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
