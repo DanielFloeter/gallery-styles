@@ -432,6 +432,169 @@ $display-caption: var(--disable-caption, '');
 }
 
 /**
+ * Issue #22: Slide and Appear, hover effects for the caption. They combine with
+ * every other style, but not with each other (see `gallery_styles_groups()`).
+ * Should both classes still end up on a gallery, Slide wins.
+ *
+ * Lines and Cross place the caption themselves. The weight of the id in
+ * `:not(#individual-image)` lets these styles take over its position. Images with the caption below (rounded or with a border) keep it.
+ *
+ * The rules describe the visible caption. It is only hidden where a mouse can
+ * bring it back: on touch screens and in print it always shows.
+ */
+$gs-caption-figure: 'figure.wp-block-image:not(#individual-image):not(.is-style-rounded, .has-custom-border):has(figcaption)';
+// In the editor the caption of the selected image stays visible for typing.
+$gs-caption-hidden: '&:not(:hover, :focus-within, .is-selected) figcaption';
+
+:is(.is-style-caption-slide, .is-style-caption-appear).wp-block-gallery.has-nested-images #{$gs-caption-figure} {
+    // Parallax needs `clip` as well, see there.
+    overflow: clip;
+
+    figcaption {
+        margin: 0;
+        overflow: auto;
+        scrollbar-gutter: auto;
+        transform: none;
+
+        // The rules for the link of the image match links in captions as well.
+        a {
+            background: none;
+
+            &:before,
+            &:after {
+                content: none;
+            }
+        }
+    }
+}
+
+// Core's blur lies at the lower edge, where these captions are not. The other
+// styles that draw on ::before remove it themselves.
+:is(.is-style-caption-slide, .is-style-caption-appear):not(.is-style-animate-inside-lines, .is-style-cross, .is-style-frame, .is-style-corners).wp-block-gallery.has-nested-images #{$gs-caption-figure}:before {
+    content: none;
+}
+
+/**
+ * Slide: a bar in the line color slides in from the left. The text is cut out
+ * of it, the image shows through the letters. Browsers that can't do that
+ * (Safari, Firefox) show the text in a color that stands out from the bar.
+ */
+.is-style-caption-slide.wp-block-gallery.has-nested-images #{$gs-caption-figure} {
+    figcaption {
+        --gs-bar-text: #12292b;
+
+        inset: auto auto 14% 0;
+        z-index: 100;
+        max-width: 82%;
+        max-height: 80%;
+        padding: 9px 18px;
+        text-align: start;
+        // Core's 13px are too small for letters that show an image.
+        font-size: var(--font-size, 20px);
+        font-weight: 700;
+        line-height: 1.25;
+        text-shadow: none;
+        color: var(--gs-bar-text);
+        background: $line-color;
+        transition: transform 0.35s, opacity 0.35s;
+
+        @supports (color: contrast-color(#fff)) {
+            --gs-bar-text: contrast-color(#{$line-color});
+        }
+    }
+
+    // Not while the image is selected in the editor: text and cursor have to be
+    // readable for typing.
+    //
+    // Only the prefixed property: next to `mask-clip` the build removes it from
+    // the condition, and Chrome and Safari only know `text` with the prefix.
+    //
+    // No `color: transparent`: Safari knows `text`, but does not cut it out. It
+    // shows the colored text then, otherwise the bar would be empty.
+    @supports (-webkit-mask-clip: text) {
+        &:not(.is-selected) figcaption {
+            -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+            -webkit-mask-clip: text, border-box;
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+    }
+
+    @media screen and (hover: hover) {
+        #{$gs-caption-hidden} {
+            transform: translateX(-102%);
+        }
+    }
+}
+
+// Frame and Corners: their left line would show through the letters, so the text
+// starts to the right of it.
+.is-style-caption-slide.is-style-frame.wp-block-gallery.has-nested-images #{$gs-caption-figure} figcaption {
+    padding-left: calc(5% + 14px);
+}
+.is-style-caption-slide.is-style-corners.wp-block-gallery.has-nested-images #{$gs-caption-figure} figcaption {
+    padding-left: 36px;
+}
+
+/**
+ * Appear: the caption covers the whole image and darkens it, the text shrinks
+ * into the center.
+ */
+.is-style-caption-appear:not(.is-style-caption-slide).wp-block-gallery.has-nested-images #{$gs-caption-figure} {
+    figcaption {
+        inset: 0;
+        z-index: 99;
+        max-height: none;
+        padding: 12%;
+        align-content: safe center;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+        background: rgb(11 35 37 / 0.45);
+        transition: transform 0.35s, opacity 0.35s;
+        // The image below gets the cursor and the clicks.
+        pointer-events: none;
+
+        a {
+            pointer-events: auto;
+        }
+    }
+
+    &.is-selected figcaption {
+        pointer-events: auto;
+    }
+
+    // The caption would darken the drawings of the other styles. Its padding
+    // keeps the text clear of them.
+    &:before,
+    &:after {
+        z-index: 100;
+    }
+
+    @media screen and (hover: hover) {
+        #{$gs-caption-hidden} {
+            opacity: 0;
+            transform: scale(1.5);
+        }
+    }
+}
+
+// The cross runs through the center, so the text moves down.
+.is-style-caption-appear.is-style-cross:not(.is-style-caption-slide, .is-style-animate-inside-lines).wp-block-gallery.has-nested-images #{$gs-caption-figure} figcaption {
+    align-content: safe end;
+    padding-bottom: 7%;
+}
+
+// Reduced motion: the caption only fades in, at its final position.
+@media screen and (hover: hover) and (prefers-reduced-motion: reduce) {
+    :is(.is-style-caption-slide, .is-style-caption-appear).wp-block-gallery.wp-block-gallery.has-nested-images #{$gs-caption-figure} {
+        #{$gs-caption-hidden} {
+            opacity: 0;
+            transform: none;
+        }
+    }
+}
+
+/**
  * All hover effects hide the icon of core's "Enlarge on click", it would collide
  * with their drawings. The magnifier of the mouse pointer shows instead that
  * the image can be enlarged, also on the button, where core shows a hand.
@@ -440,7 +603,7 @@ $display-caption: var(--disable-caption, '');
  * and on keyboard focus the icon appears. Corners doesn't need it there, its
  * brackets show the focus - except on images without brackets, see above.
  */
-:is(.is-style-animate-inside-lines, .is-style-cross, .is-style-frame, .is-style-corners, .is-style-lift, .is-style-zoom-in).wp-block-gallery.has-nested-images .wp-block-image > button {
+:is(.is-style-animate-inside-lines, .is-style-cross, .is-style-frame, .is-style-corners, .is-style-lift, .is-style-zoom-in, .is-style-caption-slide, .is-style-caption-appear).wp-block-gallery.has-nested-images .wp-block-image > button {
     cursor: zoom-in;
 
     &:not(:focus-visible) {

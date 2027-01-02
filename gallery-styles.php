@@ -79,6 +79,7 @@ function gallery_styles_groups() {
     $groups = apply_filters( 'gallery_styles_groups', array(
         'core/gallery' => array(
             array( 'animate-inside-lines', 'cross', 'frame', 'corners' ),
+            array( 'caption-slide', 'caption-appear' ),
         ),
     ) );
 

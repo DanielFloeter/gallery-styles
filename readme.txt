@@ -20,6 +20,8 @@ Sorts the images of your image gallery by Exif date, title or filename, and adds
 * Cross hover style
 * Frame hover style, a transparent frame with a thin line
 * Corners hover style, corner brackets like a viewfinder
+* Slide caption style, the caption slides in on a bar, its text is cut out
+* Appear caption style, the caption fades in and shrinks into place
 * Hero style, first image large
 * Reverse layout style
 * Parallax scroll style
@@ -59,7 +61,7 @@ Galleries in existing posts keep their link settings, opening them in the editor
 
 = Where can I find the styles? =
 
-Select the gallery and open the Styles tab in the block settings. You can choose one or more styles there, e.g. Hero and Lift.
+Select the gallery and open the Styles tab in the block settings. You can choose one or more styles there, e.g. Hero and Lift. Only one style of each framed group can be active: one of Lines, Cross, Frame and Corners, and one of the caption styles Slide and Appear.
 
 == Screenshots ==
 
@@ -73,6 +75,7 @@ Select the gallery and open the Styles tab in the block settings. You can choose
 
 = Unreleased =
 * New hover styles Frame, Corners and Zoom
+* New hover styles for captions: Slide and Appear
 
 = 1.5.2 - December 28th 2026 =
 * Hide Sort for dynamic galleries

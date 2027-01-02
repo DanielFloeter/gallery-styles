@@ -129,6 +129,8 @@ addFilter(
     { name: 'cross', label: __( 'Cross', 'gallery-styles' ) },
     { name: 'frame', label: _x( 'Frame', 'block style: a transparent frame with a thin line appears on hover', 'gallery-styles' ) },
     { name: 'corners', label: _x( 'Corners', 'block style: corner brackets appear on the image on hover', 'gallery-styles' ) },
+    { name: 'caption-slide', label: _x( 'Slide', 'block style: the caption slides in from the left on hover', 'gallery-styles' ) },
+    { name: 'caption-appear', label: _x( 'Appear', 'block style: the caption fades in and shrinks into place on hover', 'gallery-styles' ) },
 ].forEach(element => {
     wp.blocks.registerBlockStyle(
         'core/gallery',
